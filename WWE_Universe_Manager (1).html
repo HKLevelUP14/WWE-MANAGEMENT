@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WWE MANAGEMENT</title>
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #121212;
+    --surface-2: #191919;
+    --surface-3: #222222;
+    --border: #262626;
+    --border-light: #363636;
+    --white: #ffffff;
+    --text-dim: #a3a3a3;
+    --red: #e11d48;
+    --red-bright: #ff1e42;
+    --red-dark: #3b0711;
+    --red-border: rgba(225, 29, 72, 0.45);
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.14);
+    --green-border: rgba(34, 197, 94, 0.4);
+    --amber: #f59e0b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--white);
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: 84px;
+  }
+
+  /* Top Broadcast Header */
+  .top-banner {
+    background: linear-gradient(180deg, #161616 0%, #0b0b0b 100%);
+    border-bottom: 2px solid var(--red);
+    padding: 16px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-slash {
+    width: 5px;
+    height: 28px;
+    background: var(--red);
+    transform: skewX(-14deg);
+    border-radius: 2px;
+  }
+  .brand-text h1 {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--white);
+    line-height: 1;
+  }
+  .brand-text span {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .count-chip {
+    background: var(--surface-3);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .btn-add {
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-add:active {
+    background: var(--red-bright);
+    transform: scale(0.97);
+  }
+
+  /* Controls Zone */
+  .controls-area {
+    padding: 14px 14px 4px;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    color: var(--white);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    font-weight: 500;
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .search-input::placeholder {
+    color: #6b6b6b;
+  }
+  .search-input:focus {
+    border-color: var(--red);
+  }
+
+  /* Segmented Gender Tabs */
+  .gender-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--text-dim);
+    border: none;
+    border-radius: 7px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--white);
+    color: #000000;
+  }
+
+  /* Sort Strip */
+  .sort-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    border-left: 3px solid var(--red);
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .sort-select {
+    background: transparent;
+    color: var(--white);
+    border: none;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    outline: none;
+    cursor: pointer;
+    max-width: 74%;
+  }
+  .sort-select option {
+    background: #141414;
+    color: var(--white);
+  }
+  .filtered-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* Roster Cards */
+  .roster-list {
+    padding: 0 14px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card.is-champion {
+    border-color: var(--white);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+  }
+  .card-accent-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--border-light);
+  }
+  .card.is-champion .card-accent-bar {
+    background: var(--red);
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-left: 6px;
+  }
+  .sup-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .sup-name {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--white);
+    letter-spacing: 0.2px;
+    line-height: 1.15;
+  }
+  .sup-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tag-gender {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .tag-title-cycle {
+    font-size: 11px;
+    font-weight: 900;
+    color: #000000;
+    background: var(--white);
+    padding: 2px 8px;
+    border-radius: 5px;
+    letter-spacing: 0.2px;
+    transition: opacity 0.2s ease;
+  }
+
+  .head-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .status-toggle {
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .status-toggle:active {
+    transform: scale(0.95);
+  }
+  .status-apte {
+    background: var(--green-bg);
+    color: var(--green);
+    border-color: var(--green-border);
+  }
+  .status-blesse {
+    background: var(--red-dark);
+    color: var(--red-bright);
+    border-color: var(--red-border);
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .btn-remove {
+    background: var(--surface-2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-remove:active {
+    background: var(--red);
+    color: var(--white);
+  }
+
+  /* Record & Gauge */
+  .record-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-left: 6px;
+    margin-bottom: 6px;
+  }
+  .record-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .record-text strong {
+    color: var(--white);
+    font-weight: 800;
+  }
+  .ratio-number {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--white);
+  }
+  .gauge-track {
+    margin-left: 6px;
+    height: 7px;
+    background: var(--surface-3);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .gauge-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  /* Bottom Card Bar: Champ Selector + Title Btn + Standing + Cmd */
+  .champ-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding-left: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .champ-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+  .champ-select {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    flex: 1;
+    min-width: 0;
+    outline: none;
+  }
+  .champ-select:focus {
+    border-color: var(--red);
+  }
+  .btn-titre {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--white);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-titre.active-holder {
+    background: var(--red);
+    color: var(--white);
+    border-color: var(--red);
+  }
+  .btn-titre:active {
+    transform: scale(0.95);
+  }
+
+  .champ-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .badge-champion {
+    background: var(--white);
+    color: #000000;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .badge-n1 {
+    background: var(--red-dark);
+    color: var(--white);
+    border: 1px solid var(--red);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .badge-rank {
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 0 2px;
+  }
+
+  .cmd-select {
+    background: var(--surface-3);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 6px 7px;
+    font-size: 12px;
+    font-weight: 900;
+    outline: none;
+    cursor: pointer;
+  }
+  .cmd-select:focus {
+    border-color: var(--red);
+  }
+
+  /* Modals */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal.open {
+    display: flex;
+  }
+  .modal-box {
+    background: #121212;
+    border: 1px solid var(--border-light);
+    border-top: 3px solid var(--red);
+    border-radius: 14px;
+    padding: 18px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal-box h2 {
+    font-size: 17px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 14px;
+    color: var(--white);
+  }
+  .modal-group-title {
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--red);
+    margin: 12px 0 6px;
+  }
+  .field-group {
+    margin-bottom: 12px;
+  }
+  .field-group label {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .field-input, .field-select {
+    width: 100%;
+    background: #0a0a0a;
+    border: 1px solid var(--border-light);
+    color: var(--white);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+  .field-input:focus, .field-select:focus {
+    border-color: var(--red);
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    background: #181818;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .check-row label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .check-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--red);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .holder-tag {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-weight: 700;
+    margin-left: auto;
+    text-align: right;
+  }
+  .holder-tag.is-vacant {
+    color: var(--red-bright);
+  }
+
+  .confirm-msg {
+    font-size: 14px;
+    color: var(--white);
+    line-height: 1.45;
+    margin-bottom: 6px;
+  }
+  .confirm-highlight {
+    color: var(--red-bright);
+    font-weight: 900;
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .btn-save {
+    flex: 1;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    padding: 11px;
+    border-radius: 9px;
+    font-weight: 900;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+  .btn-cancel {
+    flex: 1;
+    background: var(--surface-3);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    padding: 11px;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+
+  /* Bottom Bar */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #0d0d0d;
+    border-top: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: center;
+    z-index: 40;
+  }
+  .bottom-inner {
+    width: 100%;
+    max-width: 480px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .bottom-btn-load {
+    background: var(--surface-3);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 9px;
+    padding: 10px 8px;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+  }
+  .bottom-btn-save {
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+  .bottom-btn-reset {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+  .toast-msg {
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--white);
+    color: #000000;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 8px 16px;
+    border-radius: 999px;
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+  .toast-msg.show {
+    opacity: 1;
+  }
+  .empty-box {
+    text-align: center;
+    color: var(--text-dim);
+    padding: 36px 14px;
+    font-size: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-banner">
+  <div class="header-row">
+    <div class="brand">
+      <div class="brand-slash"></div>
+      <div class="brand-text">
+        <h1>WWE MANAGEMENT</h1>
+        <span>ROSTER &amp; CHAMPIONNATS</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="count-chip" id="totalMembers">0</span>
+      <button class="btn-add" onclick="openAddModal()">+ Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<div class="controls-area">
+  <input type="text" id="searchInput" class="search-input" placeholder="Rechercher une superstar..." oninput="render()">
+
+  <div class="gender-tabs">
+    <button class="tab-btn active" data-gender="Tous" onclick="setGenderFilter('Tous', this)">Tous</button>
+    <button class="tab-btn" data-gender="Masculin" onclick="setGenderFilter('Masculin', this)">Masculin</button>
+    <button class="tab-btn" data-gender="Féminin" onclick="setGenderFilter('Féminin', this)">Féminin</button>
+  </div>
+
+  <div class="sort-strip">
+    <select id="sortSelect" class="sort-select" onchange="render()">
+      <option value="az">TRI : NOM (A-Z)</option>
+      <option value="za">TRI : NOM (Z-A)</option>
+      <option value="w_desc">TRI : VICTOIRES (DÉCROISSANT)</option>
+      <option value="w_asc">TRI : VICTOIRES (CROISSANT)</option>
+      <option value="l_desc">TRI : DÉFAITES (DÉCROISSANT)</option>
+      <option value="l_asc">TRI : DÉFAITES (CROISSANT)</option>
+      <option value="r_desc">TRI : RATIO (DÉCROISSANT)</option>
+      <option value="r_asc">TRI : RATIO (CROISSANT)</option>
+      <option value="apte">TRI : ÉTAT (APTE)</option>
+      <option value="blesse">TRI : ÉTAT (BLESSÉ)</option>
+    </select>
+    <span class="filtered-label" id="filteredCount">0 résultats</span>
+  </div>
+</div>
+
+<div class="roster-list" id="listContainer"></div>
+
+<!-- Modale Ajout Superstar : UNIQUEMENT NOM, GENRE, ÉTAT -->
+<div class="modal" id="addModal">
+  <div class="modal-box">
+    <h2>Nouvelle Superstar</h2>
+    <div class="field-group">
+      <label>Nom de la superstar</label>
+      <input type="text" id="newName" class="field-input" placeholder="Ex. : Gunther, Rhea Ripley...">
+    </div>
+    <div class="field-group">
+      <label>Genre</label>
+      <select id="newGender" class="field-select">
+        <option value="Masculin">Masculin</option>
+        <option value="Féminin">Féminin</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label>État</label>
+      <select id="newStatus" class="field-select">
+        <option value="Apte">Apte</option>
+        <option value="Blessé">Blessé</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeAddModal()">Annuler</button>
+      <button class="btn-save" onclick="addSuperstar()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Titres Détenus par Superstar -->
+<div class="modal" id="heldTitlesModal">
+  <div class="modal-box">
+    <h2 id="heldModalTitle">Titres</h2>
+    <div id="heldTitlesList"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeHeldTitlesModal()">Annuler</button>
+      <button class="btn-save" onclick="saveHeldTitlesModal()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Championnats Actifs -->
+<div class="modal" id="champModal">
+  <div class="modal-box">
+    <h2 id="champModalTitle">Championnats</h2>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button type="button" class="btn-cancel" style="padding:7px 8px; font-size:11px;" onclick="setAllDraftChamps(true)">Tout cocher</button>
+      <button type="button" class="btn-cancel" style="padding:7px 8px; font-size:11px;" onclick="setAllDraftChamps(false)">Tout décocher</button>
+    </div>
+    <div id="champChecklist"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeChampModal()">Annuler</button>
+      <button class="btn-save" onclick="saveChampModal()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Confirmation Réinitialisation -->
+<div class="modal" id="resetConfirmModal">
+  <div class="modal-box">
+    <h2>Oups !</h2>
+    <p class="confirm-msg">Es-tu sûr de bien vouloir tout réinitialiser ? Tous les titres deviendront vacants et les stats repasseront à 0 (les superstars seront conservées).</p>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeResetModal()">Annuler</button>
+      <button class="btn-save" onclick="confirmResetStatsAndTitles()">Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Confirmation Suppression Superstar -->
+<div class="modal" id="deleteConfirmModal">
+  <div class="modal-box">
+    <h2>Suppression</h2>
+    <p class="confirm-msg">Es-tu sûr de bien vouloir supprimer <span class="confirm-highlight" id="deleteTargetName"></span> du roster ?</p>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeDeleteModal()">Annuler</button>
+      <button class="btn-save" onclick="confirmDeleteSuperstar()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-msg" id="toastMsg">Sauvegardé</div>
+
+<input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" onchange="importJsonFile(event)">
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <button class="bottom-btn-save" onclick="saveLocalFile()">Sauvegarder</button>
+    <button class="bottom-btn-load" onclick="triggerImportJson()">Charger</button>
+    <button class="bottom-btn-reset" onclick="openResetModal()">Réinitialiser</button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'wwe_management_state_v7';
+  const BACKUP_FILE_KEY = 'wwe_management_backup_json_v7';
+  let genderFilter = 'Tous';
+  let activeHeldSupId = null;
+  let draftHeldTitles = [];
+  let activeChampModalGender = null;
+  let draftActiveChampIds = [];
+  let pendingDeleteSupId = null;
+  let cycleTick = 0;
+
+  const defaultData = {
+    championships: [
+      { id: 'm1', name: 'Undisputed WWE Championship', gender: 'Masculin', type: 'solo', active: true },
+      { id: 'm2', name: 'World Heavyweight Championship', gender: 'Masculin', type: 'solo', active: true },
+      { id: 'm3', name: 'Intercontinental Championship', gender: 'Masculin', type: 'solo', active: true },
+      { id: 'm4', name: 'United States Championship', gender: 'Masculin', type: 'solo', active: true },
+      { id: 'm5', name: 'WWE Tag Team Championship', gender: 'Masculin', type: 'tag', active: true },
+      { id: 'm6', name: 'World Tag Team Championship', gender: 'Masculin', type: 'tag', active: true },
+      { id: 'w1', name: "WWE Women's Championship", gender: 'Féminin', type: 'solo', active: true },
+      { id: 'w2', name: "Women's World Championship", gender: 'Féminin', type: 'solo', active: true },
+      { id: 'w3', name: "Women's Intercontinental Championship", gender: 'Féminin', type: 'solo', active: true },
+      { id: 'w4', name: "Women's United States Championship", gender: 'Féminin', type: 'solo', active: true },
+      { id: 'w5', name: "WWE Women's Tag Team Championship", gender: 'Féminin', type: 'tag', active: true }
+    ],
+    superstars: [
+      {
+        id: 's1',
+        name: 'Roman Reigns',
+        gender: 'Masculin',
+        status: 'Apte',
+        wins: 24,
+        losses: 8,
+        selectedChamp: 'United States Championship',
+        heldTitles: ['United States Championship'],
+        champPoints: {
+          'United States Championship': 30,
+          'Undisputed WWE Championship': 15
+        }
+      },
+      {
+        id: 's2',
+        name: 'Seth Rollins',
+        gender: 'Masculin',
+        status: 'Apte',
+        wins: 19,
+        losses: 11,
+        selectedChamp: 'World Heavyweight Championship',
+        heldTitles: [],
+        champPoints: {
+          'World Heavyweight Championship': 26
+        }
+      },
+      {
+        id: 's3',
+        name: 'Cody Rhodes',
+        gender: 'Masculin',
+        status: 'Apte',
+        wins: 28,
+        losses: 6,
+        selectedChamp: 'Undisputed WWE Championship',
+        heldTitles: ['Undisputed WWE Championship'],
+        champPoints: {
+          'Undisputed WWE Championship': 35
+        }
+      },
+      {
+        id: 's4',
+        name: 'Rhea Ripley',
+        gender: 'Féminin',
+        status: 'Apte',
+        wins: 22,
+        losses: 5,
+        selectedChamp: "Women's World Championship",
+        heldTitles: ["Women's World Championship"],
+        champPoints: {
+          "Women's World Championship": 32
+        }
+      },
+      {
+        id: 's5',
+        name: 'CM Punk',
+        gender: 'Masculin',
+        status: 'Blessé',
+        wins: 12,
+        losses: 10,
+        selectedChamp: 'World Heavyweight Championship',
+        heldTitles: [],
+        champPoints: {
+          'World Heavyweight Championship': 18
+        }
+      },
+      {
+        id: 's6',
+        name: 'Bianca Belair',
+        gender: 'Féminin',
+        status: 'Apte',
+        wins: 16,
+        losses: 9,
+        selectedChamp: "WWE Women's Championship",
+        heldTitles: ["WWE Women's Championship"],
+        champPoints: {
+          "WWE Women's Championship": 24
+        }
+      },
+      {
+        id: 's7',
+        name: 'Drew McIntyre',
+        gender: 'Masculin',
+        status: 'Apte',
+        wins: 8,
+        losses: 20,
+        selectedChamp: 'Intercontinental Championship',
+        heldTitles: [],
+        champPoints: {
+          'Intercontinental Championship': 12
+        }
+      }
+    ]
+  };
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_FILE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.superstars) && Array.isArray(parsed.championships) && parsed.championships.length > 0) {
+          parsed.superstars.forEach(s => {
+            if (!Array.isArray(s.heldTitles)) s.heldTitles = [];
+            if (!s.champPoints || typeof s.champPoints !== 'object') s.champPoints = {};
+            sanitizeSuperstarGenderTitles(s, parsed.championships);
+          });
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultData));
+  }
+
+  function sanitizeSuperstarGenderTitles(sup, champList) {
+    const allowedNames = champList
+      .filter(c => c.gender === sup.gender)
+      .map(c => c.name);
+    sup.heldTitles = sup.heldTitles.filter(t => allowedNames.includes(t));
+    if (sup.selectedChamp && !allowedNames.includes(sup.selectedChamp)) {
+      const firstActive = champList.find(c => c.active && c.gender === sup.gender);
+      sup.selectedChamp = firstActive ? firstActive.name : '';
+    }
+  }
+
+  function saveState() {
+    try {
+      const serialized = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      localStorage.setItem(BACKUP_FILE_KEY, serialized);
+    } catch (e) {}
+  }
+
+  function showToast(text) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function saveLocalFile() {
+    saveState();
+    try {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wwe-management-sauvegarde.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {}
+    showToast('Sauvegarde enregistrée');
+  }
+
+  function triggerImportJson() {
+    const input = document.getElementById('importJsonInput');
+    if (input) {
+      input.value = '';
+      input.click();
+    }
+  }
+
+  function importJsonFile(event) {
+    const file = event && event.target && event.target.files && event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || !Array.isArray(parsed.superstars) || !Array.isArray(parsed.championships) || parsed.championships.length === 0) {
+          showToast('Fichier JSON invalide');
+          return;
+        }
+        parsed.superstars.forEach(s => {
+          if (!Array.isArray(s.heldTitles)) s.heldTitles = [];
+          if (!s.champPoints || typeof s.champPoints !== 'object') s.champPoints = {};
+          sanitizeSuperstarGenderTitles(s, parsed.championships);
+        });
+        state = parsed;
+        saveState();
+        render();
+        showToast('Sauvegarde chargée');
+      } catch (err) {
+        showToast('Erreur de lecture JSON');
+      }
+    };
+    reader.onerror = function() {
+      showToast('Impossible de lire le fichier');
+    };
+    reader.readAsText(file);
+  }
+
+  function getGaugeColor(ratio) {
+    if (ratio <= 30) return '#e11d48';
+    if (ratio <= 70) return '#f59e0b';
+    return '#22c55e';
+  }
+
+  function setGenderFilter(gender, btnEl) {
+    genderFilter = gender;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    render();
+  }
+
+  function getPointsForChamp(sup, champName) {
+    if (!champName) return 0;
+    if (!sup.champPoints) sup.champPoints = {};
+    return Number(sup.champPoints[champName]) || 0;
+  }
+
+  function doesSupHoldChamp(sup, champName) {
+    return Array.isArray(sup.heldTitles) && sup.heldTitles.includes(champName);
+  }
+
+  function getChampMeta(champName) {
+    return state.championships.find(c => c.name === champName) || null;
+  }
+
+  function computeContenderRanksByChampionship() {
+    const rankMapByChamp = {};
+    state.championships.forEach(c => {
+      const contenders = state.superstars
+        .filter(s => s.gender === c.gender && !doesSupHoldChamp(s, c.name))
+        .map(s => ({
+          id: s.id,
+          pts: getPointsForChamp(s, c.name),
+          isSelected: s.selectedChamp === c.name
+        }))
+        .filter(entry => entry.isSelected || entry.pts > 0);
+
+      contenders.sort((a, b) => b.pts - a.pts);
+
+      rankMapByChamp[c.name] = {};
+      contenders.forEach((entry, idx) => {
+        rankMapByChamp[c.name][entry.id] = idx + 1;
+      });
+    });
+    return rankMapByChamp;
+  }
+
+  function toggleStatus(id) {
+    const sup = state.superstars.find(s => s.id === id);
+    if (!sup) return;
+    sup.status = sup.status === 'Apte' ? 'Blessé' : 'Apte';
+    saveState();
+    render();
+  }
+
+  // --- Suppression avec modale au thème de l'app ---
+  function openDeleteModal(id, name) {
+    pendingDeleteSupId = id;
+    document.getElementById('deleteTargetName').textContent = name;
+    document.getElementById('deleteConfirmModal').classList.add('open');
+  }
+
+  function closeDeleteModal() {
+    pendingDeleteSupId = null;
+    document.getElementById('deleteConfirmModal').classList.remove('open');
+  }
+
+  function confirmDeleteSuperstar() {
+    if (pendingDeleteSupId) {
+      state.superstars = state.superstars.filter(s => s.id !== pendingDeleteSupId);
+      saveState();
+      render();
+      showToast('Superstar supprimée');
+    }
+    closeDeleteModal();
+  }
+
+  function applyCommand(id, cmd) {
+    if (!cmd) return;
+    const sup = state.superstars.find(s => s.id === id);
+    if (!sup) return;
+
+    if (cmd === '+1V') sup.wins += 1;
+    if (cmd === '-1V') sup.wins = Math.max(0, sup.wins - 1);
+    if (cmd === '+1D') sup.losses += 1;
+    if (cmd === '-1D') sup.losses = Math.max(0, sup.losses - 1);
+
+    if (cmd === '+1PT' || cmd === '-1PT') {
+      if (!sup.selectedChamp) return;
+      const meta = getChampMeta(sup.selectedChamp);
+      if (!meta || meta.gender !== sup.gender) return;
+      if (!sup.champPoints) sup.champPoints = {};
+      const current = Number(sup.champPoints[sup.selectedChamp]) || 0;
+      const delta = cmd === '+1PT' ? 1 : -1;
+      sup.champPoints[sup.selectedChamp] = Math.max(0, current + delta);
+    }
+
+    saveState();
+    render();
+  }
+
+  function changeChamp(id, val) {
+    const sup = state.superstars.find(s => s.id === id);
+    if (!sup) return;
+    if (val === '__EDIT__') {
+      openChampModal(sup.gender);
+      render();
+      return;
+    }
+    const meta = getChampMeta(val);
+    if (!meta || meta.gender !== sup.gender) return;
+    sup.selectedChamp = val;
+    if (!sup.champPoints) sup.champPoints = {};
+    if (sup.champPoints[val] === undefined) {
+      sup.champPoints[val] = 0;
+    }
+    saveState();
+    render();
+  }
+
+  // --- Modale Titres Détenus (strictement filtrée par le genre de la superstar) ---
+  function openHeldTitlesModal(supId) {
+    const sup = state.superstars.find(s => s.id === supId);
+    if (!sup) return;
+    activeHeldSupId = supId;
+    const allowedNames = state.championships
+      .filter(c => c.active && c.gender === sup.gender)
+      .map(c => c.name);
+    draftHeldTitles = Array.isArray(sup.heldTitles)
+      ? sup.heldTitles.filter(t => allowedNames.includes(t))
+      : [];
+
+    document.getElementById('heldModalTitle').textContent = `Titres — ${sup.name}`;
+    renderHeldTitlesModalList();
+    document.getElementById('heldTitlesModal').classList.add('open');
+  }
+
+  function renderHeldTitlesModalList() {
+    const sup = state.superstars.find(s => s.id === activeHeldSupId);
+    if (!sup) return;
+
+    const listEl = document.getElementById('heldTitlesList');
+    listEl.innerHTML = '';
+
+    // Uniquement les championnats correspondant au genre de la superstar
+    const eligibleChamps = state.championships.filter(c => c.active && c.gender === sup.gender);
+
+    if (eligibleChamps.length === 0) {
+      listEl.innerHTML = '<div class="empty-box" style="padding:18px;">Aucun championnat actif pour cette division.</div>';
+      return;
+    }
+
+    eligibleChamps.forEach(c => {
+      const isChecked = draftHeldTitles.includes(c.name);
+
+      const currentHolders = [];
+      state.superstars.forEach(other => {
+        if (other.gender !== sup.gender) return;
+        if (other.id === sup.id) {
+          if (isChecked) currentHolders.push(sup.name);
+        } else {
+          if (doesSupHoldChamp(other, c.name)) {
+            if (c.type === 'solo' && isChecked) {
+              // Remplacé par la superstar courante
+            } else if (c.type === 'tag' && isChecked) {
+              const otherCount = state.superstars.filter(o => o.id !== sup.id && doesSupHoldChamp(o, c.name)).length;
+              if (otherCount < 2) {
+                currentHolders.push(other.name);
+              }
+            } else {
+              currentHolders.push(other.name);
+            }
+          }
+        }
+      });
+
+      const statusText = currentHolders.length > 0 ? currentHolders.join(', ') : 'Vacant';
+
+      const div = document.createElement('div');
+      div.className = 'check-row';
+
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = isChecked;
+      cb.addEventListener('change', () => {
+        if (cb.checked) {
+          if (!draftHeldTitles.includes(c.name)) draftHeldTitles.push(c.name);
+        } else {
+          draftHeldTitles = draftHeldTitles.filter(t => t !== c.name);
+        }
+        renderHeldTitlesModalList();
+      });
+
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = c.name;
+
+      const hintSpan = document.createElement('span');
+      hintSpan.className = 'holder-tag' + (currentHolders.length === 0 ? ' is-vacant' : '');
+      hintSpan.textContent = statusText;
+
+      label.appendChild(cb);
+      label.appendChild(titleSpan);
+      label.appendChild(hintSpan);
+      div.appendChild(label);
+      listEl.appendChild(div);
+    });
+  }
+
+  function saveHeldTitlesModal() {
+    const sup = state.superstars.find(s => s.id === activeHeldSupId);
+    if (sup) {
+      const validTitles = draftHeldTitles.filter(champName => {
+        const meta = getChampMeta(champName);
+        return meta && meta.active && meta.gender === sup.gender;
+      });
+
+      validTitles.forEach(champName => {
+        const meta = getChampMeta(champName);
+        if (!meta) return;
+
+        if (meta.type === 'solo') {
+          state.superstars.forEach(other => {
+            if (other.id !== sup.id && Array.isArray(other.heldTitles)) {
+              other.heldTitles = other.heldTitles.filter(t => t !== champName);
+            }
+          });
+        } else if (meta.type === 'tag') {
+          const otherHolders = state.superstars.filter(
+            other => other.id !== sup.id && doesSupHoldChamp(other, champName)
+          );
+          if (otherHolders.length >= 2) {
+            for (let i = 1; i < otherHolders.length; i++) {
+              otherHolders[i].heldTitles = otherHolders[i].heldTitles.filter(t => t !== champName);
+            }
+          }
+        }
+      });
+
+      sup.heldTitles = [...validTitles];
+
+      if (sup.heldTitles.length > 0 && !sup.heldTitles.includes(sup.selectedChamp)) {
+        sup.selectedChamp = sup.heldTitles[0];
+      }
+      saveState();
+    }
+    closeHeldTitlesModal();
+    render();
+  }
+
+  function closeHeldTitlesModal() {
+    activeHeldSupId = null;
+    draftHeldTitles = [];
+    document.getElementById('heldTitlesModal').classList.remove('open');
+  }
+
+  // --- Modale Ajout Superstar (Nom, Genre, État uniquement ; reste à 0 / sans titre) ---
+  function openAddModal() {
+    document.getElementById('newName').value = '';
+    document.getElementById('newGender').value = 'Masculin';
+    document.getElementById('newStatus').value = 'Apte';
+    document.getElementById('addModal').classList.add('open');
+  }
+
+  function closeAddModal() {
+    document.getElementById('addModal').classList.remove('open');
+  }
+
+  function addSuperstar() {
+    const name = document.getElementById('newName').value.trim();
+    if (!name) {
+      showToast('Entre un nom de superstar');
+      return;
+    }
+    const gender = document.getElementById('newGender').value;
+    const status = document.getElementById('newStatus').value;
+    const firstEligible = state.championships.find(c => c.active && c.gender === gender);
+
+    state.superstars.unshift({
+      id: 's_' + Date.now(),
+      name,
+      gender,
+      status,
+      wins: 0,
+      losses: 0,
+      selectedChamp: firstEligible ? firstEligible.name : '',
+      heldTitles: [],
+      champPoints: {}
+    });
+    saveState();
+    closeAddModal();
+    render();
+  }
+
+  // --- Modale Championnats Actifs (filtrée par le genre de la superstar, sans jamais supprimer de championnat) ---
+  function renderChampChecklist() {
+    if (!activeChampModalGender) return;
+    const box = document.getElementById('champChecklist');
+    box.innerHTML = '';
+
+    state.championships.filter(c => c.gender === activeChampModalGender).forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'check-row';
+
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = draftActiveChampIds.includes(c.id);
+      cb.addEventListener('change', () => {
+        if (cb.checked) {
+          if (!draftActiveChampIds.includes(c.id)) draftActiveChampIds.push(c.id);
+        } else {
+          draftActiveChampIds = draftActiveChampIds.filter(id => id !== c.id);
+        }
+      });
+
+      const span = document.createElement('span');
+      span.textContent = c.name;
+
+      label.appendChild(cb);
+      label.appendChild(span);
+      div.appendChild(label);
+      box.appendChild(div);
+    });
+  }
+
+  function openChampModal(gender) {
+    activeChampModalGender = gender;
+    draftActiveChampIds = state.championships
+      .filter(c => c.active && c.gender === gender)
+      .map(c => c.id);
+
+    document.getElementById('champModalTitle').textContent =
+      gender === 'Féminin' ? 'Championnats Féminins' : 'Championnats Masculins';
+
+    renderChampChecklist();
+    document.getElementById('champModal').classList.add('open');
+  }
+
+  function setAllDraftChamps(checked) {
+    if (!activeChampModalGender) return;
+    const genderChamps = state.championships.filter(c => c.gender === activeChampModalGender);
+    if (checked) {
+      draftActiveChampIds = genderChamps.map(c => c.id);
+    } else {
+      draftActiveChampIds = [];
+    }
+    renderChampChecklist();
+  }
+
+  function saveChampModal() {
+    if (activeChampModalGender) {
+      state.championships.forEach(c => {
+        if (c.gender === activeChampModalGender) {
+          c.active = draftActiveChampIds.includes(c.id);
+        }
+      });
+    }
+
+    state.superstars.forEach(s => {
+      const activeNames = state.championships
+        .filter(c => c.active && c.gender === s.gender)
+        .map(c => c.name);
+      if (Array.isArray(s.heldTitles)) {
+        s.heldTitles = s.heldTitles.filter(t => activeNames.includes(t));
+      }
+      if (!activeNames.includes(s.selectedChamp)) {
+        const nextEligible = state.championships.find(ch => ch.active && ch.gender === s.gender);
+        s.selectedChamp = nextEligible ? nextEligible.name : '';
+      }
+    });
+
+    saveState();
+    closeChampModal();
+    render();
+  }
+
+  function closeChampModal() {
+    activeChampModalGender = null;
+    draftActiveChampIds = [];
+    document.getElementById('champModal').classList.remove('open');
+  }
+
+  // --- Réinitialisation avec confirmation ---
+  function openResetModal() {
+    document.getElementById('resetConfirmModal').classList.add('open');
+  }
+
+  function closeResetModal() {
+    document.getElementById('resetConfirmModal').classList.remove('open');
+  }
+
+  function confirmResetStatsAndTitles() {
+    state.superstars.forEach(s => {
+      s.wins = 0;
+      s.losses = 0;
+      s.heldTitles = [];
+      s.champPoints = {};
+    });
+    saveState();
+    closeResetModal();
+    render();
+    showToast('Titres vacants et stats à 0');
+  }
+
+  // Rotation toutes les 3 secondes pour les superstars détenant plusieurs titres
+  setInterval(() => {
+    const hasMulti = state.superstars.some(s => Array.isArray(s.heldTitles) && s.heldTitles.length > 1);
+    if (hasMulti) {
+      cycleTick += 1;
+      render();
+    }
+  }, 3000);
+
+  function render() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    const sort = document.getElementById('sortSelect').value;
+    const ranksByChamp = computeContenderRanksByChampionship();
+
+    document.getElementById('totalMembers').textContent = state.superstars.length + ' membres';
+
+    let enriched = state.superstars.map(s => {
+      const total = s.wins + s.losses;
+      const ratio = total === 0 ? 0 : Math.round((s.wins / total) * 100);
+      const eligibleChamps = state.championships.filter(c => c.active && c.gender === s.gender);
+      const activeChamp = eligibleChamps.some(c => c.name === s.selectedChamp)
+        ? s.selectedChamp
+        : (eligibleChamps[0] ? eligibleChamps[0].name : '');
+
+      const isHolderOfSelected = activeChamp ? doesSupHoldChamp(s, activeChamp) : false;
+      const pts = activeChamp ? getPointsForChamp(s, activeChamp) : 0;
+      const contenderRank = (activeChamp && !isHolderOfSelected && ranksByChamp[activeChamp] && ranksByChamp[activeChamp][s.id])
+        ? ranksByChamp[activeChamp][s.id]
+        : null;
+
+      return {
+        ...s,
+        activeChamp,
+        ratio,
+        isHolderOfSelected,
+        currentPts: pts,
+        contenderRank
+      };
+    });
+
+    enriched = enriched.filter(s => {
+      const matchName = s.name.toLowerCase().includes(query);
+      const matchGender = genderFilter === 'Tous' || s.gender === genderFilter;
+      return matchName && matchGender;
+    });
+
+    enriched.sort((a, b) => {
+      if (sort === 'az') return a.name.localeCompare(b.name, 'fr');
+      if (sort === 'za') return b.name.localeCompare(a.name, 'fr');
+      if (sort === 'w_desc') return b.wins - a.wins;
+      if (sort === 'w_asc') return a.wins - b.wins;
+      if (sort === 'l_desc') return b.losses - a.losses;
+      if (sort === 'l_asc') return a.losses - b.losses;
+      if (sort === 'r_desc') return b.ratio - a.ratio;
+      if (sort === 'r_asc') return a.ratio - b.ratio;
+      if (sort === 'apte') return a.status.localeCompare(b.status, 'fr');
+      if (sort === 'blesse') return b.status.localeCompare(a.status, 'fr');
+      return 0;
+    });
+
+    document.getElementById('filteredCount').textContent = enriched.length + ' résultats';
+
+    const container = document.getElementById('listContainer');
+    container.innerHTML = '';
+
+    if (enriched.length === 0) {
+      container.innerHTML = '<div class="empty-box">Aucune superstar trouvée.</div>';
+      return;
+    }
+
+    enriched.forEach(s => {
+      const isApte = s.status === 'Apte';
+      const color = getGaugeColor(s.ratio);
+      const eligibleChamps = state.championships.filter(c => c.active && c.gender === s.gender);
+      const eligibleNames = eligibleChamps.map(c => c.name);
+      const heldList = Array.isArray(s.heldTitles)
+        ? s.heldTitles.filter(t => eligibleNames.includes(t))
+        : [];
+      const holdsAnyTitle = heldList.length > 0;
+
+      const card = document.createElement('div');
+      card.className = 'card' + (holdsAnyTitle ? ' is-champion' : '');
+
+      const accentBar = document.createElement('div');
+      accentBar.className = 'card-accent-bar';
+      card.appendChild(accentBar);
+
+      // Head
+      const cardHead = document.createElement('div');
+      cardHead.className = 'card-head';
+
+      const supInfo = document.createElement('div');
+      supInfo.className = 'sup-info';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'sup-name';
+      nameEl.textContent = s.name;
+      supInfo.appendChild(nameEl);
+
+      const tagsRow = document.createElement('div');
+      tagsRow.className = 'sup-tags';
+
+      const genderTag = document.createElement('span');
+      genderTag.className = 'tag-gender';
+      genderTag.textContent = s.gender;
+      tagsRow.appendChild(genderTag);
+
+      if (holdsAnyTitle) {
+        const currentTitleName = heldList[cycleTick % heldList.length];
+        const titleBadge = document.createElement('span');
+        titleBadge.className = 'tag-title-cycle';
+        titleBadge.textContent = currentTitleName;
+        tagsRow.appendChild(titleBadge);
+      }
+
+      supInfo.appendChild(tagsRow);
+      cardHead.appendChild(supInfo);
+
+      const headControls = document.createElement('div');
+      headControls.className = 'head-controls';
+
+      const statusBtn = document.createElement('button');
+      statusBtn.className = 'status-toggle ' + (isApte ? 'status-apte' : 'status-blesse');
+      statusBtn.innerHTML = `<span class="status-dot"></span>${s.status}`;
+      statusBtn.addEventListener('click', () => toggleStatus(s.id));
+      headControls.appendChild(statusBtn);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn-remove';
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', () => openDeleteModal(s.id, s.name));
+      headControls.appendChild(delBtn);
+
+      cardHead.appendChild(headControls);
+      card.appendChild(cardHead);
+
+      // Record & Gauge
+      const recordRow = document.createElement('div');
+      recordRow.className = 'record-row';
+      recordRow.innerHTML = `
+        <span class="record-text"><strong>${s.wins}</strong> V · <strong>${s.losses}</strong> D</span>
+        <span class="ratio-number">${s.ratio} %</span>
+      `;
+      card.appendChild(recordRow);
+
+      const gaugeTrack = document.createElement('div');
+      gaugeTrack.className = 'gauge-track';
+      gaugeTrack.innerHTML = `<div class="gauge-fill" style="width:${s.ratio}%; background:${color};"></div>`;
+      card.appendChild(gaugeTrack);
+
+      // Bottom Champ Bar
+      const champBar = document.createElement('div');
+      champBar.className = 'champ-bar';
+
+      const champLeft = document.createElement('div');
+      champLeft.className = 'champ-left';
+
+      const champSel = document.createElement('select');
+      champSel.className = 'champ-select';
+      if (eligibleChamps.length === 0) {
+        const emptyOpt = document.createElement('option');
+        emptyOpt.value = '';
+        emptyOpt.textContent = 'Aucun championnat actif';
+        emptyOpt.disabled = true;
+        emptyOpt.selected = true;
+        champSel.appendChild(emptyOpt);
+      }
+      eligibleChamps.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.name;
+        opt.textContent = c.name;
+        if (c.name === s.activeChamp) opt.selected = true;
+        champSel.appendChild(opt);
+      });
+      const editOpt = document.createElement('option');
+      editOpt.value = '__EDIT__';
+      editOpt.textContent = 'Modifier';
+      champSel.appendChild(editOpt);
+      champSel.addEventListener('change', (e) => changeChamp(s.id, e.target.value));
+      champLeft.appendChild(champSel);
+
+      const titreBtn = document.createElement('button');
+      titreBtn.className = 'btn-titre' + (holdsAnyTitle ? ' active-holder' : '');
+      titreBtn.textContent = 'Titre';
+      titreBtn.addEventListener('click', () => openHeldTitlesModal(s.id));
+      champLeft.appendChild(titreBtn);
+
+      champBar.appendChild(champLeft);
+
+      const champRight = document.createElement('div');
+      champRight.className = 'champ-right';
+
+      const standingSpan = document.createElement('span');
+      if (!s.activeChamp) {
+        standingSpan.className = 'badge-rank';
+        standingSpan.textContent = '-';
+      } else if (s.isHolderOfSelected) {
+        standingSpan.className = 'badge-champion';
+        standingSpan.textContent = s.gender === 'Féminin' ? 'Championne' : 'Champion';
+      } else if (s.contenderRank === 1) {
+        standingSpan.className = 'badge-n1';
+        standingSpan.textContent = `${s.currentPts} pts · Challenger n°1`;
+      } else if (s.contenderRank) {
+        standingSpan.className = 'badge-rank';
+        standingSpan.textContent = `${s.currentPts} pts · ${s.contenderRank}e`;
+      } else {
+        standingSpan.className = 'badge-rank';
+        standingSpan.textContent = `${s.currentPts} pts`;
+      }
+      champRight.appendChild(standingSpan);
+
+      const cmdSel = document.createElement('select');
+      cmdSel.className = 'cmd-select';
+      ['±', '+1V', '-1V', '+1D', '-1D', '+1PT', '-1PT'].forEach(cmd => {
+        const opt = document.createElement('option');
+        opt.value = cmd === '±' ? '' : cmd;
+        opt.textContent = cmd;
+        cmdSel.appendChild(opt);
+      });
+      cmdSel.addEventListener('change', (e) => {
+        const val = e.target.value;
+        e.target.value = '';
+        applyCommand(s.id, val);
+      });
+      champRight.appendChild(cmdSel);
+
+      champBar.appendChild(champRight);
+      card.appendChild(champBar);
+      container.appendChild(card);
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>
