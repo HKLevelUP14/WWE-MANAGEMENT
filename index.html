@@ -1,0 +1,5223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WWE MANAGER</title>
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #121212;
+    --surface-2: #191919;
+    --surface-3: #222222;
+    --border: #262626;
+    --border-light: #363636;
+    --white: #ffffff;
+    --text-dim: #a3a3a3;
+    --red: #e11d48;
+    --red-bright: #ff1e42;
+    --red-dark: #3b0711;
+    --red-border: rgba(225, 29, 72, 0.45);
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.14);
+    --green-border: rgba(34, 197, 94, 0.4);
+    --amber: #f59e0b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--white);
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Top Broadcast Header - Compact & Mobile Friendly */
+  .top-banner {
+    background: linear-gradient(180deg, #161616 0%, #0b0b0b 100%);
+    border-bottom: 2px solid var(--red);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .brand-slash {
+    width: 3.5px;
+    height: 22px;
+    background: var(--red);
+    transform: skewX(-14deg);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .brand-text {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .brand-text h1 {
+    font-size: clamp(12.5px, 3.6vw, 15.5px);
+    font-weight: 900;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    color: var(--white);
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-text span {
+    display: block;
+    font-size: clamp(8.5px, 2.5vw, 10px);
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .count-chip {
+    background: var(--surface-3);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    padding: 5px 6px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .btn-add {
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-add:active {
+    background: var(--red-bright);
+    transform: scale(0.97);
+  }
+
+  .btn-hamburger {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    width: 32px;
+    height: 30px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-hamburger span {
+    display: block;
+    width: 15px;
+    height: 2px;
+    background: var(--white);
+    border-radius: 2px;
+  }
+  .btn-hamburger:active {
+    border-color: var(--red);
+    background: var(--surface-3);
+  }
+
+  /* Side Drawer Menu */
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 50;
+  }
+  .drawer-backdrop.open {
+    display: block;
+  }
+  .side-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    max-width: 80vw;
+    background: #101010;
+    border-right: 2px solid var(--red);
+    z-index: 55;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    display: flex;
+    flex-direction: column;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 14px 18px;
+  }
+  .side-drawer.open {
+    transform: translateX(0);
+  }
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-title {
+    font-size: 14px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--white);
+  }
+  .drawer-close {
+    background: var(--surface-2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .drawer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .drawer-item {
+    background: var(--surface);
+    color: var(--white);
+    border: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    border-radius: 9px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+  }
+  .drawer-item.active {
+    background: var(--surface-2);
+    border-color: var(--border-light);
+    border-left-color: var(--red);
+    color: var(--white);
+  }
+
+  /* TEAMS View */
+  .teams-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .teams-count-badge {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-dim);
+  }
+  .team-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .team-card.has-title {
+    border-color: var(--white);
+    border-left-color: var(--red);
+  }
+  .team-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .team-name-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--white);
+    letter-spacing: 0.2px;
+    line-height: 1.2;
+    word-break: break-word;
+  }
+  .team-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn-team-edit {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .btn-team-edit:active {
+    border-color: var(--red);
+    background: var(--surface-3);
+  }
+  .team-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .team-title-pill {
+    background: var(--white);
+    color: #000000;
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 5px;
+    text-transform: uppercase;
+  }
+  .team-members-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .team-member-chip {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .team-member-chip.in-race {
+    border-color: var(--red);
+    background: var(--red-dark);
+  }
+  .team-race-line {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.4;
+  }
+  .team-race-line strong {
+    color: var(--white);
+  }
+  .team-picker-box {
+    max-height: 200px;
+    overflow-y: auto;
+    background: #0d0d0d;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+  .team-member-check {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    background: #171717;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .team-member-check:last-child {
+    margin-bottom: 0;
+  }
+  .team-member-check label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .team-member-check label span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .team-member-check input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--red);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .team-member-meta {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .race-select-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .helper-counter {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .helper-counter span.warn {
+    color: var(--red-bright);
+  }
+
+  /* Sub-pages (MATCHMAKING / TEAMS / REGNE / CLASSEMENT) */
+  .subpage-view {
+    display: none;
+    padding: 12px 12px 16px;
+  }
+  .subpage-view.active {
+    display: block;
+  }
+  .subpage-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .btn-back-arrow {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-back-arrow:active {
+    border-color: var(--red);
+    background: var(--surface-3);
+  }
+  .subpage-heading {
+    font-size: 15px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--white);
+  }
+
+  /* CLASSEMENT View */
+  .standing-champ-card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .standing-champ-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .standing-champ-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.25;
+  }
+  .standing-champ-meta {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--red-bright);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 3px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .standing-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    background: #171717;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  .standing-row:last-child {
+    margin-bottom: 0;
+  }
+  .standing-row.rank-1 {
+    border-color: var(--red);
+    background: linear-gradient(90deg, rgba(225, 29, 72, 0.16) 0%, #171717 100%);
+  }
+  .standing-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .standing-pos-badge {
+    min-width: 28px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--surface-3);
+    border: 1px solid var(--border-light);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .standing-row.rank-1 .standing-pos-badge {
+    background: var(--red);
+    border-color: var(--red);
+    color: var(--white);
+  }
+  .standing-name {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--white);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .standing-holder-chip {
+    font-size: 9.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    background: var(--white);
+    color: #000000;
+    padding: 2px 6px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .standing-pts-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border-light);
+    color: var(--white);
+    font-size: 11.5px;
+    font-weight: 900;
+    padding: 4px 8px;
+    border-radius: 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .standing-row.rank-1 .standing-pts-pill {
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.45);
+  }
+
+  /* Controls Zone */
+  .controls-area {
+    padding: 12px 12px 4px;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    color: var(--white);
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    margin-bottom: 8px;
+  }
+  .search-input::placeholder {
+    color: #6b6b6b;
+  }
+  .search-input:focus {
+    border-color: var(--red);
+  }
+
+  /* Segmented Gender Tabs */
+  .gender-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--text-dim);
+    border: none;
+    border-radius: 7px;
+    padding: 7px 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--white);
+    color: #000000;
+  }
+
+  /* Sort Strip */
+  .sort-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    border-left: 3px solid var(--red);
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .sort-select {
+    background: transparent;
+    color: var(--white);
+    border: none;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    outline: none;
+    cursor: pointer;
+    max-width: 72%;
+    text-overflow: ellipsis;
+  }
+  .sort-select option {
+    background: #141414;
+    color: var(--white);
+  }
+  .filtered-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* Roster Cards - Compact Mobile Layout */
+  .roster-list {
+    padding: 0 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card.is-champion {
+    border-color: var(--white);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+  }
+  .card-accent-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--border-light);
+  }
+  .card.is-champion .card-accent-bar {
+    background: var(--red);
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-left: 6px;
+  }
+  .sup-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+  }
+  .sup-name-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sup-name {
+    font-size: 16.5px;
+    font-weight: 900;
+    color: var(--white);
+    letter-spacing: 0.2px;
+    line-height: 1.15;
+    word-break: break-word;
+  }
+  .sup-inline-standing {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .sup-inline-standing.is-champ {
+    background: var(--white);
+    color: #000000;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+  }
+  .sup-inline-standing.is-n1 {
+    background: var(--red-dark);
+    color: var(--white);
+    border: 1px solid var(--red);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .sup-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tag-gender {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-dim);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .tag-title-cycle {
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #000000;
+    background: var(--white);
+    padding: 2px 7px;
+    border-radius: 5px;
+    letter-spacing: 0.2px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .head-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .status-toggle {
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .status-toggle:active {
+    transform: scale(0.95);
+  }
+  .status-apte {
+    background: var(--green-bg);
+    color: var(--green);
+    border-color: var(--green-border);
+  }
+  .status-blesse {
+    background: var(--red-dark);
+    color: var(--red-bright);
+    border-color: var(--red-border);
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  .btn-remove {
+    background: var(--surface-2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-remove:active {
+    background: var(--red);
+    color: var(--white);
+  }
+
+  /* Record & Gauge */
+  .record-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-left: 6px;
+    margin-bottom: 5px;
+  }
+  .record-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .record-text strong {
+    color: var(--white);
+    font-weight: 800;
+  }
+  .ratio-number {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--white);
+  }
+  .gauge-track {
+    margin-left: 6px;
+    height: 6px;
+    background: var(--surface-3);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .gauge-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  /* Bottom Card Bar */
+  .champ-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 6px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+    min-width: 0;
+  }
+  .champ-select {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    flex: 1;
+    min-width: 0;
+    outline: none;
+    text-overflow: ellipsis;
+  }
+  .champ-select:focus {
+    border-color: var(--red);
+  }
+  .btn-titre {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--white);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-titre.active-holder {
+    background: var(--red);
+    color: var(--white);
+    border-color: var(--red);
+  }
+  .btn-titre:active {
+    transform: scale(0.95);
+  }
+  .cmd-select {
+    background: var(--surface-3);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 7px 7px;
+    font-size: 11.5px;
+    font-weight: 900;
+    outline: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cmd-select:focus {
+    border-color: var(--red);
+  }
+
+  /* Modals */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal.open {
+    display: flex;
+  }
+  .modal-box {
+    background: #121212;
+    border: 1px solid var(--border-light);
+    border-top: 3px solid var(--red);
+    border-radius: 14px;
+    padding: 16px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 85dvh;
+    overflow-y: auto;
+  }
+  .modal-box h2 {
+    font-size: 16px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 12px;
+    color: var(--white);
+  }
+  .field-group {
+    margin-bottom: 11px;
+  }
+  .field-group label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .field-input, .field-select {
+    width: 100%;
+    background: #0a0a0a;
+    border: 1px solid var(--border-light);
+    color: var(--white);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 14px;
+    outline: none;
+  }
+  .field-input:focus, .field-select:focus {
+    border-color: var(--red);
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 10px;
+    margin-bottom: 6px;
+    background: #181818;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 12.5px;
+    gap: 8px;
+  }
+  .check-row label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: 700;
+    color: var(--white);
+    min-width: 0;
+  }
+  .check-row label span:first-of-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .check-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--red);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .holder-tag {
+    font-size: 10.5px;
+    color: var(--text-dim);
+    font-weight: 700;
+    margin-left: auto;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .holder-tag.is-vacant {
+    color: var(--red-bright);
+  }
+
+  .confirm-msg {
+    font-size: 13.5px;
+    color: var(--white);
+    line-height: 1.45;
+    margin-bottom: 6px;
+  }
+  .confirm-highlight {
+    color: var(--red-bright);
+    font-weight: 900;
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .btn-save {
+    flex: 1;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    padding: 10px;
+    border-radius: 9px;
+    font-weight: 900;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+  .btn-cancel {
+    flex: 1;
+    background: var(--surface-3);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    padding: 10px;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+
+  /* Bottom Bar */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #0d0d0d;
+    border-top: 1px solid var(--border);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    justify-content: center;
+    z-index: 40;
+  }
+  .bottom-inner {
+    width: 100%;
+    max-width: 480px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 7px;
+  }
+  .bottom-btn-load {
+    background: var(--surface-3);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 9px;
+    padding: 9px 6px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+  }
+  .bottom-btn-save {
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: 9px;
+    padding: 9px 6px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+  }
+  .bottom-btn-reset {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 9px;
+    padding: 9px 6px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+  }
+  .toast-msg {
+    position: fixed;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--white);
+    color: #000000;
+    font-size: 11.5px;
+    font-weight: 900;
+    padding: 7px 14px;
+    border-radius: 999px;
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    max-width: 90vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast-msg.show {
+    opacity: 1;
+  }
+  .empty-box {
+    text-align: center;
+    color: var(--text-dim);
+    padding: 30px 14px;
+    font-size: 13.5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  /* MATCHMAKING View - Sportsbook Style */
+  .mm-top-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .mm-count-badge {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-dim);
+  }
+  .mm-search-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    color: var(--white);
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .mm-search-input::placeholder {
+    color: #777777;
+  }
+  .mm-search-input:focus {
+    border-color: var(--red);
+  }
+  .mm-fighter-summary {
+    background: linear-gradient(180deg, #161616 0%, #101010 100%);
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--red);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .mm-fighter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .mm-fighter-name {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--white);
+  }
+  .mm-fighter-record {
+    font-size: 11px;
+    font-weight: 900;
+    background: var(--surface-3);
+    border: 1px solid var(--border-light);
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: var(--white);
+  }
+  .mm-fighter-history-item {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    padding: 6px 0;
+    border-top: 1px solid var(--border);
+    line-height: 1.35;
+  }
+  .mm-fighter-history-item strong {
+    color: var(--white);
+  }
+  .mm-outcome-win {
+    color: var(--green);
+    font-weight: 900;
+  }
+  .mm-outcome-loss {
+    color: var(--red-bright);
+    font-weight: 900;
+  }
+
+  /* Sportsbook Match Slip Card */
+  .match-card {
+    background: linear-gradient(180deg, #151515 0%, #0f0f0f 100%);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+  .match-card.is-decided {
+    border-color: rgba(34, 197, 94, 0.35);
+  }
+  .match-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 10px;
+    background: #1b1b1b;
+    border-bottom: 1px solid var(--border);
+  }
+  .match-meta-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .match-style-pill {
+    background: var(--red);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 900;
+    padding: 3px 7px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .match-date-pill {
+    background: #0d0d0d;
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 5px;
+  }
+  .match-div-pill {
+    background: #242424;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 6px;
+    border-radius: 5px;
+    text-transform: uppercase;
+  }
+  .match-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .btn-match-edit {
+    background: var(--surface-3);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .btn-match-edit:disabled,
+  .btn-remove:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* Sportsbook Odds / Contender Rows */
+  .sb-board {
+    padding: 9px 10px 10px;
+  }
+  .sb-vs-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 6px;
+  }
+  .sb-market-tile {
+    background: #1a1a1a;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .sb-market-tile.is-winner {
+    background: rgba(34, 197, 94, 0.12);
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.35);
+  }
+  .sb-market-tile.is-loser {
+    opacity: 0.65;
+  }
+  .sb-side-tag {
+    font-size: 9.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .sb-side-tag.win-tag {
+    color: var(--green);
+  }
+  .sb-fighters-name {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.25;
+    word-break: break-word;
+  }
+  .sb-odds-pill {
+    align-self: flex-start;
+    background: #0d0d0d;
+    border: 1px solid var(--border-light);
+    color: #fbbf24;
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.2px;
+  }
+  .sb-market-tile.is-winner .sb-odds-pill {
+    background: var(--green);
+    border-color: var(--green);
+    color: #06140b;
+  }
+  .sb-center-vs {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1px;
+  }
+  .sb-vs-badge {
+    background: var(--red);
+    color: var(--white);
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 4px 5px;
+    border-radius: 6px;
+    letter-spacing: 0.4px;
+  }
+  .sb-ffa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sb-ffa-row {
+    background: #1a1a1a;
+    border: 1px solid var(--border-light);
+    border-radius: 9px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sb-ffa-row.is-winner {
+    background: rgba(34, 197, 94, 0.12);
+    border-color: var(--green);
+  }
+  .sb-ffa-row.is-loser {
+    opacity: 0.65;
+  }
+
+  .match-winner-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 9px 10px 10px;
+    background: #121212;
+    border-top: 1px solid var(--border);
+  }
+  .match-winner-label {
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-dim);
+  }
+  .match-winner-select {
+    width: 100%;
+    background: #1d1d1d;
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    outline: none;
+  }
+  .match-winner-select:focus {
+    border-color: var(--red);
+  }
+  .match-locked-note {
+    font-size: 10.5px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+
+  .mm-picker-list {
+    max-height: 170px;
+    overflow-y: auto;
+    background: #0d0d0d;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .mm-side-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .mm-side-tab {
+    background: var(--surface-2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: center;
+  }
+  .mm-side-tab.active {
+    background: var(--white);
+    color: #000000;
+    border-color: var(--white);
+  }
+  .mm-quick-team-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .mm-team-chips-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .mm-team-chip-btn {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mm-team-chip-btn:active {
+    background: var(--red);
+    border-color: var(--red);
+  }
+
+  /* REGNE View */
+  .reign-section-block {
+    margin-bottom: 16px;
+  }
+  .reign-cat-header {
+    font-size: 11.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--red-bright);
+    background: #151515;
+    border-left: 3px solid var(--red);
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+  }
+  .reign-champ-card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .reign-champ-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .reign-champ-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.25;
+    min-width: 0;
+  }
+  .btn-reign-add {
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-size: 10.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-reign-add:active {
+    background: var(--red-bright);
+    transform: scale(0.96);
+  }
+  .reign-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .reign-entry-row {
+    background: #171717;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .reign-entry-row.is-active {
+    border-color: var(--green-border);
+    background: rgba(34, 197, 94, 0.06);
+  }
+  .reign-entry-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .reign-sup-name {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--white);
+    min-width: 0;
+    word-break: break-word;
+  }
+  .reign-days-pill {
+    background: var(--surface-3);
+    border: 1px solid var(--border-light);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .reign-entry-row.is-active .reign-days-pill {
+    color: var(--green);
+    border-color: var(--green-border);
+  }
+  .reign-entry-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .reign-status-tag {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .reign-entry-row.is-active .reign-status-tag {
+    color: var(--green);
+  }
+  .reign-entry-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .btn-reign-action {
+    background: var(--surface-2);
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .btn-reign-conclude {
+    background: var(--red-dark);
+    color: var(--red-bright);
+    border: 1px solid var(--red-border);
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .reign-search-results {
+    max-height: 150px;
+    overflow-y: auto;
+    background: #0d0d0d;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px;
+    margin-bottom: 8px;
+  }
+  .reign-sup-choice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 5px;
+    background: #171717;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .reign-sup-choice:last-child {
+    margin-bottom: 0;
+  }
+  .reign-sup-choice.selected {
+    border-color: var(--red);
+    background: var(--red-dark);
+  }
+</style>
+</head>
+<body>
+
+<div class="top-banner">
+  <div class="header-row">
+    <div class="brand">
+      <button type="button" class="btn-hamburger" aria-label="Menu" onclick="toggleDrawer(true)">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="brand-slash"></div>
+      <div class="brand-text">
+        <h1 title="WWE MANAGER">WWE MANAGER</h1>
+        <span id="headerSubtitle" title="ROSTER &amp; CHAMPIONNATS">ROSTER &amp; CHAMPIONNATS</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="count-chip" id="totalMembers">0</span>
+      <button class="btn-add" id="topPrimaryAddBtn" onclick="handleTopPrimaryAdd()">+ Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+<aside class="side-drawer" id="sideDrawer" aria-label="Navigation">
+  <div class="drawer-header">
+    <span class="drawer-title">Menu</span>
+    <button type="button" class="drawer-close" onclick="toggleDrawer(false)">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <button type="button" class="drawer-item active" data-page="roster" onclick="navigateTo('roster')">ROSTER</button>
+    <button type="button" class="drawer-item" data-page="standings" onclick="navigateTo('standings')">CLASSEMENT</button>
+    <button type="button" class="drawer-item" data-page="matchmaking" onclick="navigateTo('matchmaking')">MATCHMAKING</button>
+    <button type="button" class="drawer-item" data-page="teams" onclick="navigateTo('teams')">TEAMS</button>
+    <button type="button" class="drawer-item" data-page="reigns" onclick="navigateTo('reigns')">REGNE</button>
+  </nav>
+</aside>
+
+<div id="rosterView">
+  <div class="controls-area">
+    <input type="text" id="searchInput" class="search-input" placeholder="Rechercher une superstar..." oninput="render()">
+
+    <div class="gender-tabs">
+      <button class="tab-btn active" data-gender="Tous" onclick="setGenderFilter('Tous', this)">Tous</button>
+      <button class="tab-btn" data-gender="Masculin" onclick="setGenderFilter('Masculin', this)">Masculin</button>
+      <button class="tab-btn" data-gender="Féminin" onclick="setGenderFilter('Féminin', this)">Féminin</button>
+    </div>
+
+    <div class="sort-strip">
+      <select id="sortSelect" class="sort-select" onchange="render()">
+        <option value="az">TRI : NOM (A-Z)</option>
+        <option value="za">TRI : NOM (Z-A)</option>
+        <option value="w_desc">TRI : VICTOIRES (DÉCROISSANT)</option>
+        <option value="w_asc">TRI : VICTOIRES (CROISSANT)</option>
+        <option value="l_desc">TRI : DÉFAITES (DÉCROISSANT)</option>
+        <option value="l_asc">TRI : DÉFAITES (CROISSANT)</option>
+        <option value="r_desc">TRI : RATIO (DÉCROISSANT)</option>
+        <option value="r_asc">TRI : RATIO (CROISSANT)</option>
+        <option value="apte">TRI : ÉTAT (APTE)</option>
+        <option value="blesse">TRI : ÉTAT (BLESSÉ)</option>
+      </select>
+      <span class="filtered-label" id="filteredCount">0 résultats</span>
+    </div>
+  </div>
+
+  <div class="roster-list" id="listContainer"></div>
+</div>
+
+<section class="subpage-view" id="standingsView" aria-label="Classement">
+  <div class="subpage-topbar">
+    <button type="button" class="btn-back-arrow" aria-label="Retour" onclick="navigateTo('roster')">←</button>
+    <h2 class="subpage-heading">CLASSEMENT</h2>
+  </div>
+  <div class="gender-tabs" id="standingsGenderTabs">
+    <button type="button" class="tab-btn active" data-standing-gender="Tous" onclick="setStandingsGenderFilter('Tous', this)">Tous</button>
+    <button type="button" class="tab-btn" data-standing-gender="Masculin" onclick="setStandingsGenderFilter('Masculin', this)">Masculin</button>
+    <button type="button" class="tab-btn" data-standing-gender="Féminin" onclick="setStandingsGenderFilter('Féminin', this)">Féminin</button>
+  </div>
+  <div class="field-group">
+    <label for="standingsChampSelect">Championnat</label>
+    <select id="standingsChampSelect" class="field-select" style="padding:8px 10px; font-size:13px; font-weight:800;" onchange="onStandingsChampSelectChange(this.value)"></select>
+  </div>
+  <div id="standingsListContainer"></div>
+</section>
+
+<section class="subpage-view" id="matchmakingView" aria-label="Matchmaking">
+  <div class="subpage-topbar">
+    <button type="button" class="btn-back-arrow" aria-label="Retour" onclick="navigateTo('roster')">←</button>
+    <h2 class="subpage-heading">MATCHMAKING</h2>
+  </div>
+  <div class="mm-top-controls">
+    <span class="mm-count-badge" id="matchesCountLabel">0 match</span>
+  </div>
+  <input type="text" id="matchSearchInput" class="mm-search-input" placeholder="Rechercher un match ou une superstar" oninput="renderMatchmaking()">
+  <div id="matchFighterSummaryContainer"></div>
+  <div id="matchesListContainer"></div>
+</section>
+
+<section class="subpage-view" id="reignsView" aria-label="Règne">
+  <div class="subpage-topbar">
+    <button type="button" class="btn-back-arrow" aria-label="Retour" onclick="navigateTo('roster')">←</button>
+    <h2 class="subpage-heading">REGNE</h2>
+  </div>
+  <div id="reignsListContainer"></div>
+</section>
+
+<section class="subpage-view" id="teamsView" aria-label="Teams">
+  <div class="subpage-topbar">
+    <button type="button" class="btn-back-arrow" aria-label="Retour" onclick="navigateTo('roster')">←</button>
+    <h2 class="subpage-heading">TEAMS</h2>
+  </div>
+  <div class="gender-tabs" id="teamsGenderTabs">
+    <button type="button" class="tab-btn active" data-team-gender="Tous" onclick="setTeamGenderFilter('Tous', this)">Tous</button>
+    <button type="button" class="tab-btn" data-team-gender="Masculin" onclick="setTeamGenderFilter('Masculin', this)">Masculin</button>
+    <button type="button" class="tab-btn" data-team-gender="Féminin" onclick="setTeamGenderFilter('Féminin', this)">Féminin</button>
+  </div>
+  <div class="teams-header-actions">
+    <span class="teams-count-badge" id="teamsCountLabel">0 équipe</span>
+  </div>
+  <div id="teamsListContainer"></div>
+</section>
+
+<!-- Modale Ajout Superstar -->
+<div class="modal" id="addModal">
+  <div class="modal-box">
+    <h2>Nouvelle Superstar</h2>
+    <div class="field-group">
+      <label>Nom de la superstar</label>
+      <input type="text" id="newName" class="field-input" placeholder="Ex. : Gunther, Rhea Ripley...">
+    </div>
+    <div class="field-group">
+      <label>Genre</label>
+      <select id="newGender" class="field-select">
+        <option value="Masculin">Masculin</option>
+        <option value="Féminin">Féminin</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label>État</label>
+      <select id="newStatus" class="field-select">
+        <option value="Apte">Apte</option>
+        <option value="Blessé">Blessé</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeAddModal()">Annuler</button>
+      <button class="btn-save" onclick="addSuperstar()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Titres Détenus par Superstar -->
+<div class="modal" id="heldTitlesModal">
+  <div class="modal-box">
+    <h2 id="heldModalTitle">Titres</h2>
+    <div id="heldTitlesList"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeHeldTitlesModal()">Annuler</button>
+      <button class="btn-save" onclick="saveHeldTitlesModal()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Championnats Actifs -->
+<div class="modal" id="champModal">
+  <div class="modal-box">
+    <h2 id="champModalTitle">Championnats</h2>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button type="button" class="btn-cancel" style="padding:7px 8px; font-size:11px;" onclick="setAllDraftChamps(true)">Tout cocher</button>
+      <button type="button" class="btn-cancel" style="padding:7px 8px; font-size:11px;" onclick="setAllDraftChamps(false)">Tout décocher</button>
+    </div>
+    <div id="champChecklist"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeChampModal()">Annuler</button>
+      <button class="btn-save" onclick="saveChampModal()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Confirmation Réinitialisation -->
+<div class="modal" id="resetConfirmModal">
+  <div class="modal-box">
+    <h2>Oups !</h2>
+    <p class="confirm-msg">Es-tu sûr de bien vouloir tout réinitialiser ? Tous les titres deviendront vacants, les stats repasseront à 0 et tous les matchs du matchmaking seront supprimés (les superstars seront conservées).</p>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeResetModal()">Annuler</button>
+      <button class="btn-save" onclick="confirmResetStatsAndTitles()">Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Ajout / Modification Équipe -->
+<div class="modal" id="teamModal">
+  <div class="modal-box">
+    <h2 id="teamModalTitle">Nouvelle équipe</h2>
+    <div class="field-group">
+      <label>Nom de l'équipe</label>
+      <input type="text" id="teamNameInput" class="field-input" placeholder="Ex. : The Bloodline, Judgment Day...">
+    </div>
+    <div class="field-group">
+      <label>Membres (jusqu'à 8)</label>
+      <input type="text" id="teamMemberSearch" class="field-input" style="margin-bottom:8px; padding:8px 10px; font-size:13px;" placeholder="Rechercher une superstar..." oninput="renderTeamMemberPicker()">
+      <div class="helper-counter">
+        <span>Sélectionnés : <strong id="teamSelectedCount">0</strong> / 8</span>
+        <span id="teamLimitHint"></span>
+      </div>
+      <div class="team-picker-box" id="teamMemberPicker"></div>
+    </div>
+    <div class="field-group">
+      <label>Course au titre masculin</label>
+      <div class="race-select-row">
+        <div>
+          <label style="font-size:10.5px; margin-bottom:4px;">Membre 1</label>
+          <select id="teamMaleRaceMember1" class="field-select" style="padding:8px 10px; font-size:13px;"></select>
+        </div>
+        <div>
+          <label style="font-size:10.5px; margin-bottom:4px;">Membre 2</label>
+          <select id="teamMaleRaceMember2" class="field-select" style="padding:8px 10px; font-size:13px;"></select>
+        </div>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Course au titre féminin</label>
+      <div class="race-select-row">
+        <div>
+          <label style="font-size:10.5px; margin-bottom:4px;">Membre 1</label>
+          <select id="teamFemaleRaceMember1" class="field-select" style="padding:8px 10px; font-size:13px;"></select>
+        </div>
+        <div>
+          <label style="font-size:10.5px; margin-bottom:4px;">Membre 2</label>
+          <select id="teamFemaleRaceMember2" class="field-select" style="padding:8px 10px; font-size:13px;"></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" onclick="closeTeamModal()">Annuler</button>
+      <button type="button" class="btn-save" onclick="saveTeamModal()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Confirmation Suppression Équipe -->
+<div class="modal" id="deleteTeamModal">
+  <div class="modal-box">
+    <h2>Suppression</h2>
+    <p class="confirm-msg">Es-tu sûr de bien vouloir supprimer l'équipe <span class="confirm-highlight" id="deleteTeamTargetName"></span> ?</p>
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" onclick="closeDeleteTeamModal()">Annuler</button>
+      <button type="button" class="btn-save" onclick="confirmDeleteTeam()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Confirmation Suppression Superstar -->
+<div class="modal" id="deleteConfirmModal">
+  <div class="modal-box">
+    <h2>Suppression</h2>
+    <p class="confirm-msg">Es-tu sûr de bien vouloir supprimer <span class="confirm-highlight" id="deleteTargetName"></span> du roster ?</p>
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Annuler</button>
+      <button type="button" class="btn-save" onclick="confirmDeleteSuperstar()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Création / Modification Match -->
+<div class="modal" id="matchModal">
+  <div class="modal-box">
+    <h2 id="matchModalTitle">Nouveau match</h2>
+
+    <div class="field-group">
+      <label>1. Style de match</label>
+      <select id="matchStyleSelect" class="field-select" onchange="onMatchStyleChange()">
+        <option value="One vs One">One vs One</option>
+        <option value="Two vs Two">Two vs Two</option>
+        <option value="Triple Threat">Triple Threat</option>
+        <option value="Six Way">Six Way</option>
+        <option value="Three vs Three">Three vs Three</option>
+        <option value="Fatal For Way">Fatal For Way</option>
+        <option value="Four vs Four">Four vs Four</option>
+        <option value="Height Way">Height Way</option>
+        <option value="Five Way">Five Way</option>
+        <option value="Five vs Five">Five vs Five</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label id="matchParticipantsLabel">2. Participants</label>
+      <div id="matchSideTabsContainer" class="mm-side-tabs" style="display:none;">
+        <button type="button" class="mm-side-tab active" id="tabSide1" onclick="setActiveMatchSide(1)">Côté 1 (0/1)</button>
+        <button type="button" class="mm-side-tab" id="tabSide2" onclick="setActiveMatchSide(2)">Côté 2 (0/1)</button>
+      </div>
+      <div id="matchTeamQuickRow" class="mm-quick-team-row" style="display:none;">
+        <select id="matchQuickTeamSelect" class="field-select" style="padding:8px 10px; font-size:12.5px;" onchange="applyQuickTeamToActiveSide(this.value)">
+          <option value="">-- Charger une team (optionnel, modifiable ensuite) --</option>
+        </select>
+        <div id="matchTeamChipsBar" class="mm-team-chips-bar"></div>
+      </div>
+      <input type="text" id="matchParticipantSearch" class="field-input" style="margin-bottom:8px; padding:8px 10px; font-size:13px;" placeholder="Rechercher une superstar par nom..." oninput="renderMatchParticipantPicker()">
+      <div class="helper-counter">
+        <span id="matchDivisionInfo">Division : Libre (aucun match mixte)</span>
+        <button type="button" class="btn-team-edit" style="padding:3px 7px; font-size:10px;" onclick="clearMatchParticipants()">Vider</button>
+      </div>
+      <div class="mm-picker-list" id="matchParticipantPicker"></div>
+      <div id="matchSelectedSummary" style="font-size:12px; color:var(--text-dim); line-height:1.4;"></div>
+    </div>
+
+    <div class="field-group">
+      <label>3. Date de l'événement (JJ/MM/AA)</label>
+      <input type="text" id="matchDateInput" class="field-input" placeholder="JJ/MM/AA (ex. : 14/06/26)" maxlength="8" oninput="formatMatchDateInput(this)">
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" onclick="closeMatchModal()">Annuler</button>
+      <button type="button" class="btn-save" onclick="saveMatchModal()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Confirmation Suppression Match -->
+<div class="modal" id="deleteMatchModal">
+  <div class="modal-box">
+    <h2>Suppression</h2>
+    <p class="confirm-msg">Es-tu sûr de bien vouloir supprimer ce match <span class="confirm-highlight" id="deleteMatchTargetLabel"></span> ?</p>
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" id="cancelDeleteMatchBtn" onclick="closeDeleteMatchModal()">Annuler</button>
+      <button type="button" class="btn-save" id="confirmDeleteMatchBtn" onclick="confirmDeleteMatch()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Confirmation Changement Vainqueur -->
+<div class="modal" id="confirmWinnerModal">
+  <div class="modal-box">
+    <h2>Confirmation résultat</h2>
+    <p class="confirm-msg" id="confirmWinnerMessage"></p>
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" onclick="cancelWinnerChange()">Annuler</button>
+      <button type="button" class="btn-save" onclick="confirmWinnerChange()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Ajout / Modification Regne -->
+<div class="modal" id="reignModal">
+  <div class="modal-box">
+    <h2 id="reignModalTitle">Nouveau regne</h2>
+    <div id="reignChampSubtitle" style="font-size:12px; font-weight:800; color:var(--text-dim); margin-bottom:10px;"></div>
+
+    <div id="reignSuperstarPickerBlock" class="field-group">
+      <label id="reignPickerLabel">Rechercher une superstar</label>
+      <input type="text" id="reignSupSearchInput" class="field-input" style="margin-bottom:8px; padding:8px 10px; font-size:13px;" placeholder="Rechercher par nom..." oninput="renderReignSupSearchList()">
+      <div class="reign-search-results" id="reignSupSearchList"></div>
+      <div style="font-size:12px; color:var(--text-dim);"><span id="reignSelectedPrefix">Superstar sélectionnée</span> : <strong id="reignSelectedSupLabel" style="color:var(--white);">Aucune</strong></div>
+    </div>
+
+    <div class="field-group">
+      <label>Date de début de regne (JJ/MM/AA)</label>
+      <input type="text" id="reignStartDateInput" class="field-input" placeholder="JJ/MM/AA (ex. : 01/05/26)" maxlength="8" oninput="formatMatchDateInput(this)">
+    </div>
+
+    <div class="field-group">
+      <label>Date de fin de regne (JJ/MM/AA — optionnelle en cours)</label>
+      <input type="text" id="reignEndDateInput" class="field-input" placeholder="JJ/MM/AA (ex. : 20/06/26)" maxlength="8" oninput="formatMatchDateInput(this)">
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" onclick="closeReignModal()">Annuler</button>
+      <button type="button" class="btn-save" onclick="saveReignModal()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-msg" id="toastMsg">Sauvegardé</div>
+
+<input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" onchange="importJsonFile(event)">
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <button class="bottom-btn-save" onclick="saveLocalFile()">Sauvegarder</button>
+    <button class="bottom-btn-load" onclick="triggerImportJson()">Charger</button>
+    <button class="bottom-btn-reset" onclick="openResetModal()">Réinitialiser</button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'wwe_management_state_v7';
+  const BACKUP_FILE_KEY = 'wwe_management_backup_json_v7';
+  let genderFilter = 'Tous';
+  let activeHeldSupId = null;
+  let draftHeldTitles = [];
+  let activeChampModalGender = null;
+  let draftActiveChampIds = [];
+  let pendingDeleteSupId = null;
+  let cycleTick = 0;
+
+  const SOLO_CHAMPIONSHIP_NAMES = new Set([
+    "WWE Women's Championship",
+    "Women's World Championship",
+    "Women's Intercontinental Championship",
+    "Women's United States Championship",
+    "Undisputed WWE Championship",
+    "World Heavyweight Championship",
+    "Intercontinental Championship",
+    "United States Championship"
+  ]);
+
+  const defaultData = {
+    championships: [
+      { id: 'm1', name: 'Undisputed WWE Championship', gender: 'Masculin', type: 'solo', active: true },
+      { id: 'm2', name: 'World Heavyweight Championship', gender: 'Masculin', type: 'solo', active: true },
+      { id: 'm3', name: 'Intercontinental Championship', gender: 'Masculin', type: 'solo', active: true },
+      { id: 'm4', name: 'United States Championship', gender: 'Masculin', type: 'solo', active: true },
+      { id: 'm5', name: 'WWE Tag Team Championship', gender: 'Masculin', type: 'tag', active: true },
+      { id: 'm6', name: 'World Tag Team Championship', gender: 'Masculin', type: 'tag', active: true },
+      { id: 'w1', name: "WWE Women's Championship", gender: 'Féminin', type: 'solo', active: true },
+      { id: 'w2', name: "Women's World Championship", gender: 'Féminin', type: 'solo', active: true },
+      { id: 'w3', name: "Women's Intercontinental Championship", gender: 'Féminin', type: 'solo', active: true },
+      { id: 'w4', name: "Women's United States Championship", gender: 'Féminin', type: 'solo', active: true },
+      { id: 'w5', name: "WWE Women's Tag Team Championship", gender: 'Féminin', type: 'tag', active: true }
+    ],
+    superstars: [
+      {
+        id: 's1',
+        name: 'Roman Reigns',
+        gender: 'Masculin',
+        status: 'Apte',
+        wins: 24,
+        losses: 8,
+        selectedChamp: 'United States Championship',
+        heldTitles: ['United States Championship'],
+        champPoints: {
+          'United States Championship': 30,
+          'Undisputed WWE Championship': 15
+        }
+      },
+      {
+        id: 's2',
+        name: 'Seth Rollins',
+        gender: 'Masculin',
+        status: 'Apte',
+        wins: 19,
+        losses: 11,
+        selectedChamp: 'World Heavyweight Championship',
+        heldTitles: [],
+        champPoints: {
+          'World Heavyweight Championship': 26
+        }
+      },
+      {
+        id: 's3',
+        name: 'Cody Rhodes',
+        gender: 'Masculin',
+        status: 'Apte',
+        wins: 28,
+        losses: 6,
+        selectedChamp: 'Undisputed WWE Championship',
+        heldTitles: ['Undisputed WWE Championship'],
+        champPoints: {
+          'Undisputed WWE Championship': 35
+        }
+      },
+      {
+        id: 's4',
+        name: 'Rhea Ripley',
+        gender: 'Féminin',
+        status: 'Apte',
+        wins: 22,
+        losses: 5,
+        selectedChamp: "Women's World Championship",
+        heldTitles: ["Women's World Championship"],
+        champPoints: {
+          "Women's World Championship": 32
+        }
+      },
+      {
+        id: 's5',
+        name: 'CM Punk',
+        gender: 'Masculin',
+        status: 'Blessé',
+        wins: 12,
+        losses: 10,
+        selectedChamp: 'World Heavyweight Championship',
+        heldTitles: [],
+        champPoints: {
+          'World Heavyweight Championship': 18
+        }
+      },
+      {
+        id: 's6',
+        name: 'Bianca Belair',
+        gender: 'Féminin',
+        status: 'Apte',
+        wins: 16,
+        losses: 9,
+        selectedChamp: "WWE Women's Championship",
+        heldTitles: ["WWE Women's Championship"],
+        champPoints: {
+          "WWE Women's Championship": 24
+        }
+      },
+      {
+        id: 's7',
+        name: 'Drew McIntyre',
+        gender: 'Masculin',
+        status: 'Apte',
+        wins: 8,
+        losses: 20,
+        selectedChamp: 'Intercontinental Championship',
+        heldTitles: [],
+        champPoints: {
+          'Intercontinental Championship': 12
+        }
+      }
+    ]
+  };
+
+  let currentPage = 'roster';
+
+  function toggleDrawer(forceOpen) {
+    const drawer = document.getElementById('sideDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    const nextState = typeof forceOpen === 'boolean' ? forceOpen : !drawer.classList.contains('open');
+    drawer.classList.toggle('open', nextState);
+    backdrop.classList.toggle('open', nextState);
+  }
+
+  function syncTopPrimaryAddBtn() {
+    const topBtn = document.getElementById('topPrimaryAddBtn');
+    if (!topBtn) return;
+    if (currentPage === 'reigns' || currentPage === 'standings') {
+      topBtn.style.display = 'none';
+      return;
+    }
+    topBtn.style.display = '';
+    if (currentPage === 'matchmaking') {
+      topBtn.textContent = '+ Match';
+    } else if (currentPage === 'teams') {
+      topBtn.textContent = '+ Équipe';
+    } else {
+      topBtn.textContent = '+ Ajouter';
+    }
+  }
+
+  function handleTopPrimaryAdd() {
+    if (currentPage === 'matchmaking') {
+      openMatchModal(null);
+    } else if (currentPage === 'teams') {
+      openTeamModal(null);
+    } else {
+      openAddModal();
+    }
+  }
+
+  function navigateTo(page) {
+    currentPage = page;
+    const rosterEl = document.getElementById('rosterView');
+    const standingsEl = document.getElementById('standingsView');
+    const matchEl = document.getElementById('matchmakingView');
+    const teamsEl = document.getElementById('teamsView');
+    const reignsEl = document.getElementById('reignsView');
+    const subtitleEl = document.getElementById('headerSubtitle');
+
+    rosterEl.style.display = page === 'roster' ? '' : 'none';
+    if (standingsEl) standingsEl.classList.toggle('active', page === 'standings');
+    matchEl.classList.toggle('active', page === 'matchmaking');
+    teamsEl.classList.toggle('active', page === 'teams');
+    if (reignsEl) reignsEl.classList.toggle('active', page === 'reigns');
+
+    if (subtitleEl) {
+      if (page === 'standings') subtitleEl.textContent = 'CLASSEMENT';
+      else if (page === 'matchmaking') subtitleEl.textContent = 'MATCHMAKING';
+      else if (page === 'teams') subtitleEl.textContent = 'TEAMS';
+      else if (page === 'reigns') subtitleEl.textContent = 'REGNE';
+      else subtitleEl.textContent = 'ROSTER & CHAMPIONNATS';
+    }
+
+    syncTopPrimaryAddBtn();
+
+    document.querySelectorAll('.drawer-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.page === page);
+    });
+
+    if (page === 'standings') {
+      renderStandings();
+    }
+
+    toggleDrawer(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  let editingTeamId = null;
+  let draftTeamMemberIds = [];
+  let draftMaleRaceMember1 = '';
+  let draftMaleRaceMember2 = '';
+  let draftFemaleRaceMember1 = '';
+  let draftFemaleRaceMember2 = '';
+  let pendingDeleteTeamId = null;
+
+  function ensureTeamsState() {
+    if (!Array.isArray(state.teams)) {
+      state.teams = [];
+    }
+    state.teams.forEach(t => {
+      if (!Array.isArray(t.maleRaceMemberIds)) {
+        t.maleRaceMemberIds = [];
+        if (Array.isArray(t.raceMemberIds)) {
+          t.raceMemberIds.forEach(id => {
+            const sup = state.superstars.find(s => s.id === id);
+            if (sup && sup.gender === 'Masculin' && t.maleRaceMemberIds.length < 2) {
+              t.maleRaceMemberIds.push(id);
+            }
+          });
+        }
+      }
+      if (!Array.isArray(t.femaleRaceMemberIds)) {
+        t.femaleRaceMemberIds = [];
+        if (Array.isArray(t.raceMemberIds)) {
+          t.raceMemberIds.forEach(id => {
+            const sup = state.superstars.find(s => s.id === id);
+            if (sup && sup.gender === 'Féminin' && t.femaleRaceMemberIds.length < 2) {
+              t.femaleRaceMemberIds.push(id);
+            }
+          });
+        }
+      }
+    });
+  }
+
+  function getSupNameById(id) {
+    const sup = state.superstars.find(s => s.id === id);
+    return sup ? sup.name : '';
+  }
+
+  function getTeamNameById(id) {
+    ensureTeamsState();
+    const team = state.teams.find(t => t.id === id);
+    return team ? team.name : '';
+  }
+
+  function getTeamsContainingSuperstar(supId) {
+    ensureTeamsState();
+    return state.teams.filter(t => Array.isArray(t.memberIds) && t.memberIds.includes(supId));
+  }
+
+  function isSoloChampionshipName(titleName) {
+    if (!titleName) return false;
+    if (SOLO_CHAMPIONSHIP_NAMES.has(titleName)) return true;
+    const meta = getChampMeta(titleName);
+    return Boolean(meta && meta.type === 'solo');
+  }
+
+  function syncTeamTitlesWhenSuperstarChanges(changedSupId, prevHeldTitles, nextHeldTitles) {
+    ensureTeamsState();
+    const prevArr = Array.isArray(prevHeldTitles) ? prevHeldTitles : [];
+    const nextArr = Array.isArray(nextHeldTitles) ? nextHeldTitles : [];
+
+    const gainedTitles = nextArr.filter(t => !prevArr.includes(t));
+    const lostTitles = prevArr.filter(t => !nextArr.includes(t));
+
+    const memberTeams = getTeamsContainingSuperstar(changedSupId);
+    memberTeams.forEach(team => {
+      const maleRaceIds = Array.isArray(team.maleRaceMemberIds) ? team.maleRaceMemberIds.filter(Boolean) : [];
+      const femaleRaceIds = Array.isArray(team.femaleRaceMemberIds) ? team.femaleRaceMemberIds.filter(Boolean) : [];
+
+      let activeRaceGroup = null;
+      if (maleRaceIds.includes(changedSupId)) {
+        activeRaceGroup = maleRaceIds;
+      } else if (femaleRaceIds.includes(changedSupId)) {
+        activeRaceGroup = femaleRaceIds;
+      }
+      if (!activeRaceGroup) return;
+
+      const partnerIds = activeRaceGroup.filter(
+        id => id !== changedSupId && Array.isArray(team.memberIds) && team.memberIds.includes(id)
+      );
+
+      partnerIds.forEach(partnerId => {
+        const partner = state.superstars.find(p => p.id === partnerId);
+        if (!partner) return;
+        if (!Array.isArray(partner.heldTitles)) partner.heldTitles = [];
+
+        // Les titres solo ne peuvent jamais être attribués à deux personnes simultanément, même dans la même team
+        gainedTitles.forEach(titleName => {
+          if (isSoloChampionshipName(titleName)) {
+            partner.heldTitles = partner.heldTitles.filter(t => t !== titleName);
+            return;
+          }
+          const meta = getChampMeta(titleName);
+          if (meta && meta.gender === partner.gender && !partner.heldTitles.includes(titleName)) {
+            partner.heldTitles.push(titleName);
+          }
+        });
+
+        lostTitles.forEach(titleName => {
+          if (!isSoloChampionshipName(titleName)) {
+            partner.heldTitles = partner.heldTitles.filter(t => t !== titleName);
+          }
+        });
+      });
+
+      gainedTitles.forEach(titleName => {
+        state.teams.forEach(otherTeam => {
+          if (otherTeam.id === team.id) return;
+          const otherMembers = Array.isArray(otherTeam.memberIds) ? otherTeam.memberIds : [];
+          otherMembers.forEach(otherId => {
+            if (activeRaceGroup.includes(otherId)) return;
+            const otherSup = state.superstars.find(s => s.id === otherId);
+            if (otherSup && Array.isArray(otherSup.heldTitles)) {
+              otherSup.heldTitles = otherSup.heldTitles.filter(t => t !== titleName);
+            }
+          });
+        });
+      });
+    });
+  }
+
+  function enforceUniqueSoloChampionships() {
+    if (!Array.isArray(state.superstars)) return;
+    const seenSoloHolders = new Set();
+    state.superstars.forEach(sup => {
+      if (!Array.isArray(sup.heldTitles)) {
+        sup.heldTitles = [];
+        return;
+      }
+      const filtered = [];
+      sup.heldTitles.forEach(titleName => {
+        if (isSoloChampionshipName(titleName)) {
+          if (seenSoloHolders.has(titleName)) return;
+          seenSoloHolders.add(titleName);
+        }
+        if (!filtered.includes(titleName)) {
+          filtered.push(titleName);
+        }
+      });
+      sup.heldTitles = filtered;
+    });
+  }
+
+  function openTeamModal(teamId) {
+    ensureTeamsState();
+    editingTeamId = teamId || null;
+    document.getElementById('teamMemberSearch').value = '';
+
+    if (editingTeamId) {
+      const existing = state.teams.find(t => t.id === editingTeamId);
+      if (!existing) return;
+      document.getElementById('teamModalTitle').textContent = "Modifier l'équipe";
+      document.getElementById('teamNameInput').value = existing.name || '';
+      draftTeamMemberIds = Array.isArray(existing.memberIds) ? existing.memberIds.slice(0, 8) : [];
+      const mIds = Array.isArray(existing.maleRaceMemberIds) ? existing.maleRaceMemberIds : [];
+      const fIds = Array.isArray(existing.femaleRaceMemberIds) ? existing.femaleRaceMemberIds : [];
+      draftMaleRaceMember1 = mIds[0] || '';
+      draftMaleRaceMember2 = mIds[1] || '';
+      draftFemaleRaceMember1 = fIds[0] || '';
+      draftFemaleRaceMember2 = fIds[1] || '';
+    } else {
+      document.getElementById('teamModalTitle').textContent = 'Nouvelle équipe';
+      document.getElementById('teamNameInput').value = '';
+      draftTeamMemberIds = [];
+      draftMaleRaceMember1 = '';
+      draftMaleRaceMember2 = '';
+      draftFemaleRaceMember1 = '';
+      draftFemaleRaceMember2 = '';
+    }
+
+    renderTeamMemberPicker();
+    refreshRaceSelectOptions();
+    document.getElementById('teamModal').classList.add('open');
+  }
+
+  function closeTeamModal() {
+    editingTeamId = null;
+    draftTeamMemberIds = [];
+    draftMaleRaceMember1 = '';
+    draftMaleRaceMember2 = '';
+    draftFemaleRaceMember1 = '';
+    draftFemaleRaceMember2 = '';
+    document.getElementById('teamModal').classList.remove('open');
+  }
+
+  function renderTeamMemberPicker() {
+    const query = (document.getElementById('teamMemberSearch').value || '').toLowerCase().trim();
+    const box = document.getElementById('teamMemberPicker');
+    const countEl = document.getElementById('teamSelectedCount');
+    const hintEl = document.getElementById('teamLimitHint');
+
+    countEl.textContent = String(draftTeamMemberIds.length);
+    hintEl.textContent = draftTeamMemberIds.length >= 8 ? 'Max 8 atteint' : '';
+    hintEl.className = draftTeamMemberIds.length >= 8 ? 'warn' : '';
+
+    const filtered = state.superstars.filter(s => s.name.toLowerCase().includes(query));
+    box.innerHTML = '';
+
+    if (filtered.length === 0) {
+      box.innerHTML = '<div class="empty-box" style="padding:14px;">Aucune superstar trouvée.</div>';
+      return;
+    }
+
+    filtered.forEach(sup => {
+      const isChecked = draftTeamMemberIds.includes(sup.id);
+      const isDisabled = !isChecked && draftTeamMemberIds.length >= 8;
+
+      const row = document.createElement('div');
+      row.className = 'team-member-check';
+
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = isChecked;
+      cb.disabled = isDisabled;
+      cb.addEventListener('change', () => {
+        if (cb.checked) {
+          if (draftTeamMemberIds.length >= 8) {
+            cb.checked = false;
+            showToast('Maximum 8 membres par équipe');
+            return;
+          }
+          if (!draftTeamMemberIds.includes(sup.id)) {
+            draftTeamMemberIds.push(sup.id);
+          }
+        } else {
+          draftTeamMemberIds = draftTeamMemberIds.filter(id => id !== sup.id);
+          if (draftMaleRaceMember1 === sup.id) draftMaleRaceMember1 = '';
+          if (draftMaleRaceMember2 === sup.id) draftMaleRaceMember2 = '';
+          if (draftFemaleRaceMember1 === sup.id) draftFemaleRaceMember1 = '';
+          if (draftFemaleRaceMember2 === sup.id) draftFemaleRaceMember2 = '';
+        }
+        renderTeamMemberPicker();
+        refreshRaceSelectOptions();
+      });
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = sup.name;
+
+      const metaSpan = document.createElement('span');
+      metaSpan.className = 'team-member-meta';
+      metaSpan.textContent = sup.gender;
+
+      label.appendChild(cb);
+      label.appendChild(nameSpan);
+      row.appendChild(label);
+      row.appendChild(metaSpan);
+      box.appendChild(row);
+    });
+  }
+
+  function refreshRaceSelectOptions() {
+    const maleSel1 = document.getElementById('teamMaleRaceMember1');
+    const maleSel2 = document.getElementById('teamMaleRaceMember2');
+    const femaleSel1 = document.getElementById('teamFemaleRaceMember1');
+    const femaleSel2 = document.getElementById('teamFemaleRaceMember2');
+
+    const selectedMaleSups = state.superstars.filter(
+      s => draftTeamMemberIds.includes(s.id) && s.gender === 'Masculin'
+    );
+    const selectedFemaleSups = state.superstars.filter(
+      s => draftTeamMemberIds.includes(s.id) && s.gender === 'Féminin'
+    );
+
+    if (!selectedMaleSups.some(s => s.id === draftMaleRaceMember1)) draftMaleRaceMember1 = '';
+    if (!selectedMaleSups.some(s => s.id === draftMaleRaceMember2)) draftMaleRaceMember2 = '';
+    if (!selectedFemaleSups.some(s => s.id === draftFemaleRaceMember1)) draftFemaleRaceMember1 = '';
+    if (!selectedFemaleSups.some(s => s.id === draftFemaleRaceMember2)) draftFemaleRaceMember2 = '';
+
+    function fillSelect(selectEl, candidates, currentVal, otherVal) {
+      selectEl.innerHTML = '';
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.textContent = '-- Aucun --';
+      selectEl.appendChild(emptyOpt);
+
+      candidates.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.name;
+        if (s.id === otherVal) opt.disabled = true;
+        if (s.id === currentVal) opt.selected = true;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    fillSelect(maleSel1, selectedMaleSups, draftMaleRaceMember1, draftMaleRaceMember2);
+    fillSelect(maleSel2, selectedMaleSups, draftMaleRaceMember2, draftMaleRaceMember1);
+    fillSelect(femaleSel1, selectedFemaleSups, draftFemaleRaceMember1, draftFemaleRaceMember2);
+    fillSelect(femaleSel2, selectedFemaleSups, draftFemaleRaceMember2, draftFemaleRaceMember1);
+
+    maleSel1.onchange = (e) => {
+      draftMaleRaceMember1 = e.target.value;
+      refreshRaceSelectOptions();
+    };
+    maleSel2.onchange = (e) => {
+      draftMaleRaceMember2 = e.target.value;
+      refreshRaceSelectOptions();
+    };
+    femaleSel1.onchange = (e) => {
+      draftFemaleRaceMember1 = e.target.value;
+      refreshRaceSelectOptions();
+    };
+    femaleSel2.onchange = (e) => {
+      draftFemaleRaceMember2 = e.target.value;
+      refreshRaceSelectOptions();
+    };
+  }
+
+  function saveTeamModal() {
+    ensureTeamsState();
+    const name = document.getElementById('teamNameInput').value.trim();
+    if (!name) {
+      showToast("Entre un nom d'équipe");
+      return;
+    }
+
+    const cleanMembers = draftTeamMemberIds.slice(0, 8);
+    const maleRaceIds = [];
+    if (draftMaleRaceMember1 && cleanMembers.includes(draftMaleRaceMember1)) maleRaceIds.push(draftMaleRaceMember1);
+    if (draftMaleRaceMember2 && cleanMembers.includes(draftMaleRaceMember2) && !maleRaceIds.includes(draftMaleRaceMember2)) {
+      maleRaceIds.push(draftMaleRaceMember2);
+    }
+
+    const femaleRaceIds = [];
+    if (draftFemaleRaceMember1 && cleanMembers.includes(draftFemaleRaceMember1)) femaleRaceIds.push(draftFemaleRaceMember1);
+    if (draftFemaleRaceMember2 && cleanMembers.includes(draftFemaleRaceMember2) && !femaleRaceIds.includes(draftFemaleRaceMember2)) {
+      femaleRaceIds.push(draftFemaleRaceMember2);
+    }
+
+    const combinedRaceIds = [...maleRaceIds, ...femaleRaceIds];
+
+    if (editingTeamId) {
+      const team = state.teams.find(t => t.id === editingTeamId);
+      if (team) {
+        team.name = name;
+        team.memberIds = cleanMembers;
+        team.maleRaceMemberIds = maleRaceIds;
+        team.femaleRaceMemberIds = femaleRaceIds;
+        team.raceMemberIds = combinedRaceIds;
+      }
+      showToast('Équipe mise à jour');
+    } else {
+      state.teams.unshift({
+        id: 't_' + Date.now(),
+        name,
+        memberIds: cleanMembers,
+        maleRaceMemberIds: maleRaceIds,
+        femaleRaceMemberIds: femaleRaceIds,
+        raceMemberIds: combinedRaceIds
+      });
+      showToast('Équipe ajoutée');
+    }
+
+    saveState();
+    closeTeamModal();
+    renderTeams();
+    renderReigns();
+  }
+
+  function openDeleteTeamModal(teamId, teamName) {
+    pendingDeleteTeamId = teamId;
+    document.getElementById('deleteTeamTargetName').textContent = teamName;
+    document.getElementById('deleteTeamModal').classList.add('open');
+  }
+
+  function closeDeleteTeamModal() {
+    pendingDeleteTeamId = null;
+    document.getElementById('deleteTeamModal').classList.remove('open');
+  }
+
+  function confirmDeleteTeam() {
+    ensureTeamsState();
+    if (pendingDeleteTeamId) {
+      state.teams = state.teams.filter(t => t.id !== pendingDeleteTeamId);
+      saveState();
+      renderTeams();
+      renderReigns();
+      showToast('Équipe supprimée');
+    }
+    closeDeleteTeamModal();
+  }
+
+  let teamGenderFilter = 'Tous';
+
+  function setTeamGenderFilter(gender, btnEl) {
+    teamGenderFilter = gender;
+    document.querySelectorAll('#teamsGenderTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    renderTeams();
+  }
+
+  function doesTeamMatchGenderFilter(team, filterValue) {
+    if (!filterValue || filterValue === 'Tous') return true;
+    const memberIds = Array.isArray(team.memberIds) ? team.memberIds : [];
+    const members = memberIds
+      .map(id => state.superstars.find(s => s.id === id))
+      .filter(Boolean);
+
+    let maleCount = 0;
+    let femaleCount = 0;
+    members.forEach(m => {
+      if (m.gender === 'Masculin') maleCount += 1;
+      else if (m.gender === 'Féminin') femaleCount += 1;
+    });
+
+    if (filterValue === 'Masculin') {
+      return maleCount >= 2;
+    }
+    if (filterValue === 'Féminin') {
+      return femaleCount >= 2;
+    }
+    return true;
+  }
+
+  function renderTeams() {
+    ensureTeamsState();
+    const countLabel = document.getElementById('teamsCountLabel');
+    const container = document.getElementById('teamsListContainer');
+    if (!container || !countLabel) return;
+
+    const visibleTeams = state.teams.filter(team => doesTeamMatchGenderFilter(team, teamGenderFilter));
+
+    countLabel.textContent = visibleTeams.length + (visibleTeams.length > 1 ? ' équipes' : ' équipe');
+    container.innerHTML = '';
+
+    if (visibleTeams.length === 0) {
+      container.innerHTML = state.teams.length === 0
+        ? '<div class="empty-box">Aucune équipe enregistrée. Appuie sur + Équipe pour commencer.</div>'
+        : '<div class="empty-box">Aucune équipe trouvée pour ce filtre.</div>';
+      return;
+    }
+
+    visibleTeams.forEach(team => {
+      const memberIds = Array.isArray(team.memberIds) ? team.memberIds : [];
+      const maleRaceIds = Array.isArray(team.maleRaceMemberIds) ? team.maleRaceMemberIds : [];
+      const femaleRaceIds = Array.isArray(team.femaleRaceMemberIds) ? team.femaleRaceMemberIds : [];
+      const allRaceIds = [...maleRaceIds, ...femaleRaceIds];
+
+      const members = memberIds
+        .map(id => state.superstars.find(s => s.id === id))
+        .filter(Boolean);
+
+      const heldByTeam = [];
+      members.forEach(m => {
+        if (Array.isArray(m.heldTitles)) {
+          m.heldTitles.forEach(t => {
+            if (!heldByTeam.includes(t)) heldByTeam.push(t);
+          });
+        }
+      });
+
+      const card = document.createElement('div');
+      card.className = 'team-card' + (heldByTeam.length > 0 ? ' has-title' : '');
+
+      const top = document.createElement('div');
+      top.className = 'team-card-top';
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'team-name-title';
+      titleEl.textContent = team.name;
+      top.appendChild(titleEl);
+
+      const actions = document.createElement('div');
+      actions.className = 'team-card-actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn-team-edit';
+      editBtn.textContent = 'Modifier';
+      editBtn.addEventListener('click', () => openTeamModal(team.id));
+      actions.appendChild(editBtn);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-remove';
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', () => openDeleteTeamModal(team.id, team.name));
+      actions.appendChild(delBtn);
+
+      top.appendChild(actions);
+      card.appendChild(top);
+
+      if (heldByTeam.length > 0) {
+        const badgesRow = document.createElement('div');
+        badgesRow.className = 'team-badges-row';
+        heldByTeam.forEach(tName => {
+          const pill = document.createElement('span');
+          pill.className = 'team-title-pill';
+          pill.textContent = tName;
+          badgesRow.appendChild(pill);
+        });
+        card.appendChild(badgesRow);
+      }
+
+      const chips = document.createElement('div');
+      chips.className = 'team-members-chips';
+      if (members.length === 0) {
+        const emptyChip = document.createElement('span');
+        emptyChip.className = 'team-member-meta';
+        emptyChip.textContent = 'Aucun membre sélectionné';
+        chips.appendChild(emptyChip);
+      } else {
+        members.forEach(m => {
+          const chip = document.createElement('span');
+          const inRace = allRaceIds.includes(m.id);
+          chip.className = 'team-member-chip' + (inRace ? ' in-race' : '');
+          chip.textContent = inRace ? `${m.name} ★` : m.name;
+          chips.appendChild(chip);
+        });
+      }
+      card.appendChild(chips);
+
+      const maleRaceNames = maleRaceIds.map(id => getSupNameById(id)).filter(Boolean);
+      const femaleRaceNames = femaleRaceIds.map(id => getSupNameById(id)).filter(Boolean);
+
+      const raceLine = document.createElement('div');
+      raceLine.className = 'team-race-line';
+      raceLine.innerHTML = `
+        <div>Course titre masculin : <strong>${maleRaceNames.length > 0 ? maleRaceNames.join(' & ') : 'Aucun binôme'}</strong></div>
+        <div style="margin-top:3px;">Course titre féminin : <strong>${femaleRaceNames.length > 0 ? femaleRaceNames.join(' & ') : 'Aucun binôme'}</strong></div>
+      `;
+      card.appendChild(raceLine);
+
+      container.appendChild(card);
+    });
+  }
+
+  let state = loadState();
+  enforceUniqueSoloChampionships();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_FILE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.superstars) && Array.isArray(parsed.championships) && parsed.championships.length > 0) {
+          parsed.superstars.forEach(s => {
+            if (!Array.isArray(s.heldTitles)) s.heldTitles = [];
+            if (!s.champPoints || typeof s.champPoints !== 'object') s.champPoints = {};
+            sanitizeSuperstarGenderTitles(s, parsed.championships);
+          });
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultData));
+  }
+
+  function sanitizeSuperstarGenderTitles(sup, champList) {
+    const allowedNames = champList
+      .filter(c => c.gender === sup.gender)
+      .map(c => c.name);
+    sup.heldTitles = sup.heldTitles.filter(t => allowedNames.includes(t));
+    if (sup.selectedChamp && !allowedNames.includes(sup.selectedChamp)) {
+      const firstActive = champList.find(c => c.active && c.gender === sup.gender);
+      sup.selectedChamp = firstActive ? firstActive.name : '';
+    }
+  }
+
+  function saveState() {
+    try {
+      enforceUniqueSoloChampionships();
+      const serialized = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      localStorage.setItem(BACKUP_FILE_KEY, serialized);
+    } catch (e) {}
+  }
+
+  function showToast(text) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function saveLocalFile() {
+    saveState();
+    try {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wwe-manager-sauvegarde.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {}
+    showToast('Sauvegarde enregistrée');
+  }
+
+  function triggerImportJson() {
+    const input = document.getElementById('importJsonInput');
+    if (input) {
+      input.value = '';
+      input.click();
+    }
+  }
+
+  function importJsonFile(event) {
+    const file = event && event.target && event.target.files && event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || !Array.isArray(parsed.superstars) || !Array.isArray(parsed.championships) || parsed.championships.length === 0) {
+          showToast('Fichier JSON invalide');
+          return;
+        }
+        parsed.superstars.forEach(s => {
+          if (!Array.isArray(s.heldTitles)) s.heldTitles = [];
+          if (!s.champPoints || typeof s.champPoints !== 'object') s.champPoints = {};
+          if (!Array.isArray(s.activeChampionships)) {
+            s.activeChampionships = parsed.championships
+              .filter(c => c.active !== false && c.gender === s.gender)
+              .map(c => c.name);
+          }
+          sanitizeSuperstarGenderTitles(s, parsed.championships);
+        });
+        state = parsed;
+        enforceUniqueSoloChampionships();
+        saveState();
+        render();
+        showToast('Sauvegarde chargée');
+      } catch (err) {
+        showToast('Erreur de lecture JSON');
+      }
+    };
+    reader.onerror = function() {
+      showToast('Impossible de lire le fichier');
+    };
+    reader.readAsText(file);
+  }
+
+  function getGaugeColor(ratio, wins, losses) {
+    const r = Number(ratio) || 0;
+    const w = Number(wins) || 0;
+    const l = Number(losses) || 0;
+    if (r <= 30 || (r === 0 && l > 0 && w === 0)) return '#ff1744';
+    if (r <= 70) return '#f59e0b';
+    return '#22c55e';
+  }
+
+  function setGenderFilter(gender, btnEl) {
+    genderFilter = gender;
+    document.querySelectorAll('#rosterView .tab-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    render();
+  }
+
+  function getSupEligibleActiveChamps(sup) {
+    if (!sup) return [];
+    const genderChamps = state.championships.filter(c => c.gender === sup.gender);
+    if (Array.isArray(sup.activeChampionships)) {
+      const validSet = new Set(genderChamps.map(c => c.name));
+      return genderChamps.filter(c => sup.activeChampionships.includes(c.name) && validSet.has(c.name));
+    }
+    return genderChamps.filter(c => c.active !== false);
+  }
+
+  function ensureSupActiveChampionshipsInitialized(sup) {
+    if (!sup) return [];
+    const genderChamps = state.championships.filter(c => c.gender === sup.gender);
+    if (!Array.isArray(sup.activeChampionships)) {
+      sup.activeChampionships = genderChamps
+        .filter(c => c.active !== false)
+        .map(c => c.name);
+    } else {
+      const allowedNames = new Set(genderChamps.map(c => c.name));
+      sup.activeChampionships = sup.activeChampionships.filter(name => allowedNames.has(name));
+    }
+    return genderChamps.filter(c => sup.activeChampionships.includes(c.name));
+  }
+
+  function getPointsForChamp(sup, champName) {
+    if (!champName) return 0;
+    if (!sup.champPoints) sup.champPoints = {};
+    return Number(sup.champPoints[champName]) || 0;
+  }
+
+  function doesSupHoldChamp(sup, champName) {
+    return Array.isArray(sup.heldTitles) && sup.heldTitles.includes(champName);
+  }
+
+  function getChampMeta(champName) {
+    return state.championships.find(c => c.name === champName) || null;
+  }
+
+  function computeContenderRanksByChampionship() {
+    const rankMapByChamp = {};
+    state.championships.forEach(c => {
+      const contenders = state.superstars
+        .filter(s => {
+          if (s.gender !== c.gender || doesSupHoldChamp(s, c.name)) return false;
+          const activeList = getSupEligibleActiveChamps(s).map(ch => ch.name);
+          return activeList.includes(c.name);
+        })
+        .map(s => ({
+          id: s.id,
+          pts: getPointsForChamp(s, c.name),
+          isSelected: s.selectedChamp === c.name
+        }))
+        .filter(entry => entry.isSelected || entry.pts > 0);
+
+      contenders.sort((a, b) => b.pts - a.pts);
+
+      rankMapByChamp[c.name] = {};
+      contenders.forEach((entry, idx) => {
+        rankMapByChamp[c.name][entry.id] = idx + 1;
+      });
+    });
+    return rankMapByChamp;
+  }
+
+  // --- CLASSEMENT ---
+  let standingsGenderFilter = 'Tous';
+  let selectedStandingsChampName = '__ALL__';
+
+  function setStandingsGenderFilter(gender, btnEl) {
+    standingsGenderFilter = gender;
+    document.querySelectorAll('#standingsGenderTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    selectedStandingsChampName = '__ALL__';
+    renderStandings();
+  }
+
+  function onStandingsChampSelectChange(val) {
+    selectedStandingsChampName = val || '__ALL__';
+    renderStandings();
+  }
+
+  function getTeamStandingsEntryData(team, champ) {
+    const memberIds = Array.isArray(team.memberIds) ? team.memberIds : [];
+    const raceIds = champ.gender === 'Féminin'
+      ? (Array.isArray(team.femaleRaceMemberIds) ? team.femaleRaceMemberIds.filter(Boolean) : [])
+      : (Array.isArray(team.maleRaceMemberIds) ? team.maleRaceMemberIds.filter(Boolean) : []);
+
+    const targetIds = raceIds.length > 0 ? raceIds : memberIds;
+    const targetSups = targetIds
+      .map(id => state.superstars.find(s => s.id === id))
+      .filter(s => s && s.gender === champ.gender);
+
+    if (targetSups.length === 0) return null;
+
+    const isEligible = targetSups.some(s => {
+      const activeNames = getSupEligibleActiveChamps(s).map(c => c.name);
+      return activeNames.includes(champ.name);
+    });
+
+    const isHolder = targetSups.some(s => doesSupHoldChamp(s, champ.name));
+    if (!isEligible && !isHolder) return null;
+
+    const pts = targetSups.reduce((maxPts, s) => Math.max(maxPts, getPointsForChamp(s, champ.name)), 0);
+
+    return {
+      id: team.id,
+      name: team.name,
+      pts,
+      isHolder
+    };
+  }
+
+  function getStandingsEntriesForChampionship(champ) {
+    let entries = [];
+
+    if (champ.type === 'tag') {
+      ensureTeamsState();
+      entries = state.teams
+        .map(team => getTeamStandingsEntryData(team, champ))
+        .filter(Boolean);
+    } else {
+      const eligibleSups = state.superstars.filter(s => {
+        if (s.gender !== champ.gender) return false;
+        const activeNames = getSupEligibleActiveChamps(s).map(c => c.name);
+        return activeNames.includes(champ.name) || doesSupHoldChamp(s, champ.name);
+      });
+
+      entries = eligibleSups.map(s => ({
+        id: s.id,
+        name: s.name,
+        pts: getPointsForChamp(s, champ.name),
+        isHolder: doesSupHoldChamp(s, champ.name)
+      }));
+    }
+
+    entries.sort((a, b) => {
+      if (a.isHolder !== b.isHolder) return a.isHolder ? -1 : 1;
+      if (b.pts !== a.pts) return b.pts - a.pts;
+      return a.name.localeCompare(b.name, 'fr');
+    });
+
+    return entries;
+  }
+
+  function renderStandings() {
+    const selectEl = document.getElementById('standingsChampSelect');
+    const container = document.getElementById('standingsListContainer');
+    if (!selectEl || !container) return;
+
+    const genderFilteredChamps = state.championships.filter(c => {
+      if (standingsGenderFilter === 'Tous') return true;
+      return c.gender === standingsGenderFilter;
+    });
+
+    selectEl.innerHTML = '';
+    const allOpt = document.createElement('option');
+    allOpt.value = '__ALL__';
+    allOpt.textContent = 'Tous les championnats';
+    if (selectedStandingsChampName === '__ALL__') allOpt.selected = true;
+    selectEl.appendChild(allOpt);
+
+    genderFilteredChamps.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.name;
+      opt.textContent = `${c.name} (${c.gender})`;
+      if (c.name === selectedStandingsChampName) opt.selected = true;
+      selectEl.appendChild(opt);
+    });
+
+    if (selectedStandingsChampName !== '__ALL__' && !genderFilteredChamps.some(c => c.name === selectedStandingsChampName)) {
+      selectedStandingsChampName = '__ALL__';
+      selectEl.value = '__ALL__';
+    }
+
+    const champsToRender = selectedStandingsChampName === '__ALL__'
+      ? genderFilteredChamps
+      : genderFilteredChamps.filter(c => c.name === selectedStandingsChampName);
+
+    container.innerHTML = '';
+
+    if (champsToRender.length === 0) {
+      container.innerHTML = '<div class="empty-box">Aucun championnat disponible pour ce filtre.</div>';
+      return;
+    }
+
+    champsToRender.forEach(champ => {
+      const entries = getStandingsEntriesForChampionship(champ);
+
+      const card = document.createElement('div');
+      card.className = 'standing-champ-card';
+
+      const head = document.createElement('div');
+      head.className = 'standing-champ-head';
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'standing-champ-title';
+      titleEl.textContent = champ.name;
+      head.appendChild(titleEl);
+
+      const metaEl = document.createElement('span');
+      metaEl.className = 'standing-champ-meta';
+      metaEl.textContent = `${champ.gender} · ${champ.type === 'tag' ? 'Tag' : 'Solo'}`;
+      head.appendChild(metaEl);
+
+      card.appendChild(head);
+
+      if (entries.length === 0) {
+        const emptyNote = document.createElement('div');
+        emptyNote.style.fontSize = '12px';
+        emptyNote.style.color = 'var(--text-dim)';
+        emptyNote.textContent = champ.type === 'tag'
+          ? "Aucune équipe n'est engagée pour ce championnat."
+          : "Aucune superstar n'a activé ce championnat.";
+        card.appendChild(emptyNote);
+      } else {
+        let challengerRank = 0;
+
+        entries.forEach(entry => {
+          const isChampion = entry.isHolder;
+          if (!isChampion) {
+            challengerRank += 1;
+          }
+
+          const row = document.createElement('div');
+          row.className = 'standing-row' + (!isChampion && challengerRank === 1 ? ' rank-1' : '');
+
+          const left = document.createElement('div');
+          left.className = 'standing-left';
+
+          if (!isChampion) {
+            const posBadge = document.createElement('span');
+            posBadge.className = 'standing-pos-badge';
+            posBadge.textContent = `#${challengerRank}`;
+            left.appendChild(posBadge);
+          }
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'standing-name';
+          nameSpan.textContent = entry.name;
+          left.appendChild(nameSpan);
+
+          if (isChampion) {
+            const champChip = document.createElement('span');
+            champChip.className = 'standing-holder-chip';
+            if (champ.type === 'tag') {
+              champChip.textContent = champ.gender === 'Féminin' ? 'Championnes' : 'Champions';
+            } else {
+              champChip.textContent = champ.gender === 'Féminin' ? 'Championne' : 'Champion';
+            }
+            left.appendChild(champChip);
+          }
+
+          const ptsPill = document.createElement('span');
+          ptsPill.className = 'standing-pts-pill';
+          ptsPill.textContent = `${entry.pts} ${Math.abs(entry.pts) > 1 ? 'pts' : 'pt'}`;
+
+          row.appendChild(left);
+          row.appendChild(ptsPill);
+          card.appendChild(row);
+        });
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  function toggleStatus(id) {
+    const sup = state.superstars.find(s => s.id === id);
+    if (!sup) return;
+    sup.status = sup.status === 'Apte' ? 'Blessé' : 'Apte';
+    saveState();
+    render();
+  }
+
+  function openDeleteModal(id, name) {
+    pendingDeleteSupId = id;
+    document.getElementById('deleteTargetName').textContent = name;
+    document.getElementById('deleteConfirmModal').classList.add('open');
+  }
+
+  function closeDeleteModal() {
+    pendingDeleteSupId = null;
+    document.getElementById('deleteConfirmModal').classList.remove('open');
+  }
+
+  function confirmDeleteSuperstar() {
+    if (pendingDeleteSupId) {
+      state.superstars = state.superstars.filter(s => s.id !== pendingDeleteSupId);
+      saveState();
+      render();
+      showToast('Superstar supprimée');
+    }
+    closeDeleteModal();
+  }
+
+  function applyCommand(id, cmd) {
+    if (!cmd) return;
+    const sup = state.superstars.find(s => s.id === id);
+    if (!sup) return;
+
+    if (cmd === '+1V') sup.wins += 1;
+    if (cmd === '-1V') sup.wins = Math.max(0, sup.wins - 1);
+    if (cmd === '+1D') sup.losses += 1;
+    if (cmd === '-1D') sup.losses = Math.max(0, sup.losses - 1);
+
+    if (cmd === '+1PT' || cmd === '-1PT') {
+      if (!sup.selectedChamp) return;
+      const meta = getChampMeta(sup.selectedChamp);
+      if (!meta || meta.gender !== sup.gender) return;
+      if (!sup.champPoints) sup.champPoints = {};
+      const current = Number(sup.champPoints[sup.selectedChamp]) || 0;
+      const delta = cmd === '+1PT' ? 1 : -1;
+      sup.champPoints[sup.selectedChamp] = Math.max(0, current + delta);
+    }
+
+    saveState();
+    render();
+  }
+
+  function changeChamp(id, val) {
+    const sup = state.superstars.find(s => s.id === id);
+    if (!sup) return;
+    if (val === '__EDIT__') {
+      openChampModal(sup.gender, sup.id);
+      render();
+      return;
+    }
+    const meta = getChampMeta(val);
+    if (!meta || meta.gender !== sup.gender) return;
+    sup.selectedChamp = val;
+    if (!sup.champPoints) sup.champPoints = {};
+    if (sup.champPoints[val] === undefined) {
+      sup.champPoints[val] = 0;
+    }
+    saveState();
+    render();
+  }
+
+  function openHeldTitlesModal(supId) {
+    const sup = state.superstars.find(s => s.id === supId);
+    if (!sup) return;
+    activeHeldSupId = supId;
+    const allowedNames = getSupEligibleActiveChamps(sup).map(c => c.name);
+    draftHeldTitles = Array.isArray(sup.heldTitles)
+      ? sup.heldTitles.filter(t => allowedNames.includes(t))
+      : [];
+
+    document.getElementById('heldModalTitle').textContent = `Titres — ${sup.name}`;
+    renderHeldTitlesModalList();
+    document.getElementById('heldTitlesModal').classList.add('open');
+  }
+
+  function renderHeldTitlesModalList() {
+    const sup = state.superstars.find(s => s.id === activeHeldSupId);
+    if (!sup) return;
+
+    const listEl = document.getElementById('heldTitlesList');
+    listEl.innerHTML = '';
+
+    const eligibleChamps = getSupEligibleActiveChamps(sup);
+
+    if (eligibleChamps.length === 0) {
+      listEl.innerHTML = '<div class="empty-box" style="padding:18px;">Aucun championnat actif pour cette division.</div>';
+      return;
+    }
+
+    eligibleChamps.forEach(c => {
+      const isChecked = draftHeldTitles.includes(c.name);
+      const isSolo = isSoloChampionshipName(c.name);
+
+      const currentHolders = [];
+      state.superstars.forEach(other => {
+        if (other.gender !== sup.gender) return;
+        if (other.id === sup.id) {
+          if (isChecked) currentHolders.push(sup.name);
+        } else {
+          if (doesSupHoldChamp(other, c.name)) {
+            if (isSolo && isChecked) {
+              // Titre solo attribué à sup : sup devient l'unique détenteur
+            } else if (!isSolo && isChecked) {
+              const otherCount = state.superstars.filter(o => o.id !== sup.id && doesSupHoldChamp(o, c.name)).length;
+              if (otherCount < 2) {
+                currentHolders.push(other.name);
+              }
+            } else {
+              currentHolders.push(other.name);
+            }
+          }
+        }
+      });
+
+      const statusText = currentHolders.length > 0 ? currentHolders.join(', ') : 'Vacant';
+
+      const div = document.createElement('div');
+      div.className = 'check-row';
+
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = isChecked;
+      cb.addEventListener('change', () => {
+        if (cb.checked) {
+          if (!draftHeldTitles.includes(c.name)) draftHeldTitles.push(c.name);
+        } else {
+          draftHeldTitles = draftHeldTitles.filter(t => t !== c.name);
+        }
+        renderHeldTitlesModalList();
+      });
+
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = c.name;
+
+      const hintSpan = document.createElement('span');
+      hintSpan.className = 'holder-tag' + (currentHolders.length === 0 ? ' is-vacant' : '');
+      hintSpan.textContent = statusText;
+
+      label.appendChild(cb);
+      label.appendChild(titleSpan);
+      label.appendChild(hintSpan);
+      div.appendChild(label);
+      listEl.appendChild(div);
+    });
+  }
+
+  function saveHeldTitlesModal() {
+    const sup = state.superstars.find(s => s.id === activeHeldSupId);
+    if (sup) {
+      const activeNamesForSup = getSupEligibleActiveChamps(sup).map(c => c.name);
+      const validTitles = draftHeldTitles.filter(champName => {
+        const meta = getChampMeta(champName);
+        return meta && meta.gender === sup.gender && activeNamesForSup.includes(champName);
+      });
+
+      validTitles.forEach(champName => {
+        const meta = getChampMeta(champName);
+        if (!meta) return;
+
+        if (isSoloChampionshipName(champName)) {
+          state.superstars.forEach(other => {
+            if (other.id !== sup.id && Array.isArray(other.heldTitles)) {
+              other.heldTitles = other.heldTitles.filter(t => t !== champName);
+            }
+          });
+        } else if (meta.type === 'tag') {
+          const otherHolders = state.superstars.filter(
+            other => other.id !== sup.id && doesSupHoldChamp(other, champName)
+          );
+          if (otherHolders.length >= 2) {
+            for (let i = 1; i < otherHolders.length; i++) {
+              otherHolders[i].heldTitles = otherHolders[i].heldTitles.filter(t => t !== champName);
+            }
+          }
+        }
+      });
+
+      const previousHeldTitles = Array.isArray(sup.heldTitles) ? [...sup.heldTitles] : [];
+      sup.heldTitles = [...validTitles];
+      syncTeamTitlesWhenSuperstarChanges(sup.id, previousHeldTitles, sup.heldTitles);
+      enforceUniqueSoloChampionships();
+
+      if (sup.heldTitles.length > 0 && !sup.heldTitles.includes(sup.selectedChamp)) {
+        sup.selectedChamp = sup.heldTitles[0];
+      }
+      saveState();
+    }
+    closeHeldTitlesModal();
+    render();
+  }
+
+  function closeHeldTitlesModal() {
+    activeHeldSupId = null;
+    draftHeldTitles = [];
+    document.getElementById('heldTitlesModal').classList.remove('open');
+  }
+
+  function openAddModal() {
+    document.getElementById('newName').value = '';
+    document.getElementById('newGender').value = 'Masculin';
+    document.getElementById('newStatus').value = 'Apte';
+    document.getElementById('addModal').classList.add('open');
+  }
+
+  function closeAddModal() {
+    document.getElementById('addModal').classList.remove('open');
+  }
+
+  function addSuperstar() {
+    const name = document.getElementById('newName').value.trim();
+    if (!name) {
+      showToast('Entre un nom de superstar');
+      return;
+    }
+    const gender = document.getElementById('newGender').value;
+    const status = document.getElementById('newStatus').value;
+    const firstEligible = state.championships.find(c => c.active && c.gender === gender);
+
+    state.superstars.unshift({
+      id: 's_' + Date.now(),
+      name,
+      gender,
+      status,
+      wins: 0,
+      losses: 0,
+      selectedChamp: firstEligible ? firstEligible.name : '',
+      heldTitles: [],
+      champPoints: {}
+    });
+    saveState();
+    closeAddModal();
+    render();
+  }
+
+  let activeChampTargetSupId = null;
+
+  function renderChampChecklist() {
+    if (!activeChampModalGender) return;
+    const box = document.getElementById('champChecklist');
+    box.innerHTML = '';
+
+    state.championships.filter(c => c.gender === activeChampModalGender).forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'check-row';
+
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = draftActiveChampIds.includes(c.id);
+      cb.addEventListener('change', () => {
+        if (cb.checked) {
+          if (!draftActiveChampIds.includes(c.id)) draftActiveChampIds.push(c.id);
+        } else {
+          draftActiveChampIds = draftActiveChampIds.filter(id => id !== c.id);
+        }
+      });
+
+      const span = document.createElement('span');
+      span.textContent = c.name;
+
+      label.appendChild(cb);
+      label.appendChild(span);
+      div.appendChild(label);
+      box.appendChild(div);
+    });
+  }
+
+  function openChampModal(gender, supId = null) {
+    activeChampModalGender = gender;
+    activeChampTargetSupId = supId;
+    const targetSup = supId ? state.superstars.find(s => s.id === supId) : null;
+
+    if (targetSup) {
+      const supActiveNames = ensureSupActiveChampionshipsInitialized(targetSup).map(c => c.name);
+      draftActiveChampIds = state.championships
+        .filter(c => c.gender === gender && supActiveNames.includes(c.name))
+        .map(c => c.id);
+      document.getElementById('champModalTitle').textContent = `Championnats — ${targetSup.name}`;
+    } else {
+      draftActiveChampIds = state.championships
+        .filter(c => c.active && c.gender === gender)
+        .map(c => c.id);
+      document.getElementById('champModalTitle').textContent =
+        gender === 'Féminin' ? 'Championnats Féminins' : 'Championnats Masculins';
+    }
+
+    renderChampChecklist();
+    document.getElementById('champModal').classList.add('open');
+  }
+
+  function setAllDraftChamps(checked) {
+    if (!activeChampModalGender) return;
+    const genderChamps = state.championships.filter(c => c.gender === activeChampModalGender);
+    if (checked) {
+      draftActiveChampIds = genderChamps.map(c => c.id);
+    } else {
+      draftActiveChampIds = [];
+    }
+    renderChampChecklist();
+  }
+
+  function saveChampModal() {
+    if (activeChampTargetSupId) {
+      const targetSup = state.superstars.find(s => s.id === activeChampTargetSupId);
+      if (targetSup) {
+        const chosenNames = state.championships
+          .filter(c => c.gender === targetSup.gender && draftActiveChampIds.includes(c.id))
+          .map(c => c.name);
+        targetSup.activeChampionships = chosenNames;
+        if (Array.isArray(targetSup.heldTitles)) {
+          targetSup.heldTitles = targetSup.heldTitles.filter(t => chosenNames.includes(t));
+        }
+        if (!chosenNames.includes(targetSup.selectedChamp)) {
+          targetSup.selectedChamp = chosenNames[0] || '';
+        }
+      }
+    } else if (activeChampModalGender) {
+      state.championships.forEach(c => {
+        if (c.gender === activeChampModalGender) {
+          c.active = draftActiveChampIds.includes(c.id);
+        }
+      });
+
+      state.superstars.forEach(s => {
+        if (s.gender !== activeChampModalGender) return;
+        const activeNames = state.championships
+          .filter(c => c.active && c.gender === s.gender)
+          .map(c => c.name);
+        s.activeChampionships = [...activeNames];
+        if (Array.isArray(s.heldTitles)) {
+          s.heldTitles = s.heldTitles.filter(t => activeNames.includes(t));
+        }
+        if (!activeNames.includes(s.selectedChamp)) {
+          const nextEligible = state.championships.find(ch => ch.active && ch.gender === s.gender);
+          s.selectedChamp = nextEligible ? nextEligible.name : '';
+        }
+      });
+    }
+
+    saveState();
+    closeChampModal();
+    render();
+  }
+
+  function closeChampModal() {
+    activeChampModalGender = null;
+    activeChampTargetSupId = null;
+    draftActiveChampIds = [];
+    document.getElementById('champModal').classList.remove('open');
+  }
+
+  function openResetModal() {
+    document.getElementById('resetConfirmModal').classList.add('open');
+  }
+
+  function closeResetModal() {
+    document.getElementById('resetConfirmModal').classList.remove('open');
+  }
+
+  function confirmResetStatsAndTitles() {
+    state.superstars.forEach(s => {
+      s.wins = 0;
+      s.losses = 0;
+      s.heldTitles = [];
+      s.champPoints = {};
+    });
+    state.matches = [];
+    saveState();
+    closeResetModal();
+    render();
+    showToast('Titres vacants, stats à 0 et matchs supprimés');
+  }
+
+  setInterval(() => {
+    const hasMulti = state.superstars.some(s => Array.isArray(s.heldTitles) && s.heldTitles.length > 1);
+    if (hasMulti) {
+      cycleTick += 1;
+      render();
+    }
+  }, 3000);
+
+  // --- REGNE ---
+  let editingReignId = null;
+  let draftReignChampName = '';
+  let draftReignTargetId = '';
+  let draftReignHolderType = 'superstar';
+
+  function ensureReignsState() {
+    if (!Array.isArray(state.reigns)) {
+      state.reigns = [];
+    }
+  }
+
+  function isTagChampionship(champName) {
+    const meta = getChampMeta(champName);
+    return Boolean(meta && meta.type === 'tag');
+  }
+
+  function getReignHolderDisplayName(reign) {
+    if (reign.holderType === 'team' || reign.teamId) {
+      const tId = reign.teamId || reign.superstarId;
+      return getTeamNameById(tId) || 'Équipe supprimée';
+    }
+    return getSupNameById(reign.superstarId) || 'Superstar supprimée';
+  }
+
+  function calculateReignDays(startDateStr, endDateStr) {
+    const startTs = parseDateJJMMAA(startDateStr);
+    if (startTs === null) return 0;
+    const endTs = endDateStr ? parseDateJJMMAA(endDateStr) : Date.now();
+    if (endTs === null) return 0;
+    const diffDays = Math.round((endTs - startTs) / (1000 * 60 * 60 * 24));
+    return Math.max(0, diffDays);
+  }
+
+  function formatTodayJJMMAA() {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const yy = String(now.getFullYear()).slice(-2);
+    return `${dd}/${mm}/${yy}`;
+  }
+
+  function openNewReignModal(champName) {
+    ensureReignsState();
+    ensureTeamsState();
+    const activeReignForChamp = state.reigns.find(r => r.champName === champName && !r.concluded);
+    if (activeReignForChamp) {
+      showToast('Conclue le regne en cours avant d’en démarrer un autre');
+      return;
+    }
+
+    const isTag = isTagChampionship(champName);
+    editingReignId = null;
+    draftReignChampName = champName;
+    draftReignTargetId = '';
+    draftReignHolderType = isTag ? 'team' : 'superstar';
+
+    document.getElementById('reignModalTitle').textContent = 'Nouveau regne';
+    document.getElementById('reignChampSubtitle').textContent = `Titre : ${champName}`;
+    document.getElementById('reignSuperstarPickerBlock').style.display = '';
+    document.getElementById('reignPickerLabel').textContent = isTag ? 'Rechercher une équipe (Teams)' : 'Rechercher une superstar';
+    document.getElementById('reignSupSearchInput').placeholder = isTag ? "Rechercher par nom d'équipe..." : 'Rechercher par nom...';
+    document.getElementById('reignSelectedPrefix').textContent = isTag ? 'Équipe sélectionnée' : 'Superstar sélectionnée';
+    document.getElementById('reignSupSearchInput').value = '';
+    document.getElementById('reignStartDateInput').value = '';
+    document.getElementById('reignEndDateInput').value = '';
+    document.getElementById('reignSelectedSupLabel').textContent = 'Aucune';
+
+    renderReignSupSearchList();
+    document.getElementById('reignModal').classList.add('open');
+  }
+
+  function openEditReignDatesModal(reignId) {
+    ensureReignsState();
+    const reign = state.reigns.find(r => r.id === reignId);
+    if (!reign || reign.concluded) return;
+
+    editingReignId = reignId;
+    draftReignChampName = reign.champName;
+    draftReignHolderType = (reign.holderType === 'team' || reign.teamId) ? 'team' : 'superstar';
+    draftReignTargetId = reign.teamId || reign.superstarId;
+
+    document.getElementById('reignModalTitle').textContent = 'Modifier les dates';
+    document.getElementById('reignChampSubtitle').textContent = `${reign.champName} — ${getReignHolderDisplayName(reign)}`;
+    document.getElementById('reignSuperstarPickerBlock').style.display = 'none';
+    document.getElementById('reignStartDateInput').value = reign.startDate || '';
+    document.getElementById('reignEndDateInput').value = reign.endDate || '';
+
+    document.getElementById('reignModal').classList.add('open');
+  }
+
+  function closeReignModal() {
+    editingReignId = null;
+    draftReignChampName = '';
+    draftReignTargetId = '';
+    draftReignHolderType = 'superstar';
+    document.getElementById('reignModal').classList.remove('open');
+  }
+
+  function renderReignSupSearchList() {
+    const query = (document.getElementById('reignSupSearchInput').value || '').toLowerCase().trim();
+    const listEl = document.getElementById('reignSupSearchList');
+    const champMeta = getChampMeta(draftReignChampName);
+    listEl.innerHTML = '';
+
+    if (draftReignHolderType === 'team') {
+      ensureTeamsState();
+      const targetGender = champMeta ? champMeta.gender : null;
+      const teamCandidates = state.teams.filter(t => {
+        const matchesName = (t.name || '').toLowerCase().includes(query);
+        if (!matchesName) return false;
+        if (!targetGender) return true;
+        const memberIds = Array.isArray(t.memberIds) ? t.memberIds : [];
+        const hasGenderMember = memberIds.some(id => {
+          const s = state.superstars.find(sup => sup.id === id);
+          return s && s.gender === targetGender;
+        });
+        return hasGenderMember || memberIds.length === 0;
+      });
+
+      if (teamCandidates.length === 0) {
+        listEl.innerHTML = '<div class="empty-box" style="padding:12px;">Aucune équipe trouvée dans Teams.</div>';
+        return;
+      }
+
+      teamCandidates.forEach(team => {
+        const raceIds = targetGender === 'Féminin'
+          ? (Array.isArray(team.femaleRaceMemberIds) ? team.femaleRaceMemberIds : [])
+          : (Array.isArray(team.maleRaceMemberIds) ? team.maleRaceMemberIds : []);
+        const raceNames = raceIds.map(id => getSupNameById(id)).filter(Boolean);
+        const subInfo = raceNames.length > 0
+          ? raceNames.join(' & ')
+          : `${(team.memberIds || []).length} membre(s)`;
+
+        const choice = document.createElement('div');
+        choice.className = 'reign-sup-choice' + (draftReignTargetId === team.id ? ' selected' : '');
+        choice.innerHTML = `<span>${team.name}</span><span class="team-member-meta">${subInfo}</span>`;
+        choice.addEventListener('click', () => {
+          draftReignTargetId = team.id;
+          document.getElementById('reignSelectedSupLabel').textContent = team.name;
+          renderReignSupSearchList();
+        });
+        listEl.appendChild(choice);
+      });
+      return;
+    }
+
+    const candidates = state.superstars.filter(s => {
+      const matchesName = s.name.toLowerCase().includes(query);
+      const matchesGender = champMeta ? s.gender === champMeta.gender : true;
+      return matchesName && matchesGender;
+    });
+
+    if (candidates.length === 0) {
+      listEl.innerHTML = '<div class="empty-box" style="padding:12px;">Aucune superstar trouvée.</div>';
+      return;
+    }
+
+    candidates.forEach(sup => {
+      const choice = document.createElement('div');
+      choice.className = 'reign-sup-choice' + (draftReignTargetId === sup.id ? ' selected' : '');
+      choice.innerHTML = `<span>${sup.name}</span><span class="team-member-meta">${sup.gender}</span>`;
+      choice.addEventListener('click', () => {
+        draftReignTargetId = sup.id;
+        document.getElementById('reignSelectedSupLabel').textContent = sup.name;
+        renderReignSupSearchList();
+      });
+      listEl.appendChild(choice);
+    });
+  }
+
+  function saveReignModal() {
+    ensureReignsState();
+    const startDateStr = document.getElementById('reignStartDateInput').value.trim();
+    const endDateStr = document.getElementById('reignEndDateInput').value.trim();
+
+    if (parseDateJJMMAA(startDateStr) === null) {
+      showToast('Entre une date de début valide (JJ/MM/AA)');
+      return;
+    }
+
+    if (endDateStr) {
+      const sTs = parseDateJJMMAA(startDateStr);
+      const eTs = parseDateJJMMAA(endDateStr);
+      if (eTs === null) {
+        showToast('Entre une date de fin valide (JJ/MM/AA)');
+        return;
+      }
+      if (eTs < sTs) {
+        showToast('La date de fin doit être après la date de début');
+        return;
+      }
+    }
+
+    if (editingReignId) {
+      const reign = state.reigns.find(r => r.id === editingReignId);
+      if (reign && !reign.concluded) {
+        reign.startDate = startDateStr;
+        reign.endDate = endDateStr;
+        if (endDateStr) {
+          reign.days = calculateReignDays(startDateStr, endDateStr);
+        }
+        saveState();
+        renderReigns();
+        showToast('Dates mises à jour');
+      }
+      closeReignModal();
+      return;
+    }
+
+    if (!draftReignTargetId) {
+      showToast(draftReignHolderType === 'team' ? 'Sélectionne une équipe via la recherche' : 'Sélectionne une superstar via la recherche');
+      return;
+    }
+
+    const existingActive = state.reigns.find(r => r.champName === draftReignChampName && !r.concluded);
+    if (existingActive) {
+      showToast('Un regne est déjà en cours pour ce titre');
+      return;
+    }
+
+    const isTeamHolder = draftReignHolderType === 'team';
+    const previousReignsCount = state.reigns.filter(r => {
+      if (r.champName !== draftReignChampName) return false;
+      if (isTeamHolder) {
+        return (r.holderType === 'team' || r.teamId) && (r.teamId || r.superstarId) === draftReignTargetId;
+      }
+      return r.holderType !== 'team' && !r.teamId && r.superstarId === draftReignTargetId;
+    }).length;
+
+    state.reigns.unshift({
+      id: 'reign_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      champName: draftReignChampName,
+      holderType: draftReignHolderType,
+      superstarId: isTeamHolder ? '' : draftReignTargetId,
+      teamId: isTeamHolder ? draftReignTargetId : '',
+      startDate: startDateStr,
+      endDate: endDateStr,
+      days: endDateStr ? calculateReignDays(startDateStr, endDateStr) : 0,
+      concluded: false,
+      reignNumber: previousReignsCount + 1,
+      createdAt: Date.now()
+    });
+
+    saveState();
+    closeReignModal();
+    renderReigns();
+    showToast('Regne enregistré');
+  }
+
+  function concludeReign(reignId) {
+    ensureReignsState();
+    const reign = state.reigns.find(r => r.id === reignId);
+    if (!reign || reign.concluded) return;
+    if (!reign.endDate) {
+      reign.endDate = formatTodayJJMMAA();
+    }
+    reign.days = calculateReignDays(reign.startDate, reign.endDate);
+    reign.concluded = true;
+    reign.concludedAt = Date.now();
+    saveState();
+    renderReigns();
+    showToast('Regne conclu');
+  }
+
+  function deleteReignEntry(reignId) {
+    ensureReignsState();
+    state.reigns = state.reigns.filter(r => r.id !== reignId);
+    saveState();
+    renderReigns();
+    showToast('Entrée supprimée');
+  }
+
+  function renderReigns() {
+    ensureReignsState();
+    const container = document.getElementById('reignsListContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const categories = [
+      { label: 'Solo Masculin', gender: 'Masculin', type: 'solo' },
+      { label: 'Solo Féminin', gender: 'Féminin', type: 'solo' },
+      { label: 'Tag Team Masculin', gender: 'Masculin', type: 'tag' },
+      { label: 'Tag Team Féminin', gender: 'Féminin', type: 'tag' }
+    ];
+
+    categories.forEach(cat => {
+      const champsInCat = state.championships.filter(
+        c => c.gender === cat.gender && c.type === cat.type
+      );
+      if (champsInCat.length === 0) return;
+
+      const block = document.createElement('div');
+      block.className = 'reign-section-block';
+
+      const catHeader = document.createElement('div');
+      catHeader.className = 'reign-cat-header';
+      catHeader.textContent = cat.label;
+      block.appendChild(catHeader);
+
+      champsInCat.forEach(champ => {
+        const champCard = document.createElement('div');
+        champCard.className = 'reign-champ-card';
+
+        const top = document.createElement('div');
+        top.className = 'reign-champ-top';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'reign-champ-title';
+        titleEl.textContent = champ.name;
+        top.appendChild(titleEl);
+
+        const activeReign = state.reigns.find(r => r.champName === champ.name && !r.concluded);
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'btn-reign-add';
+        addBtn.textContent = activeReign ? 'En cours' : '+ Regne';
+        addBtn.disabled = Boolean(activeReign);
+        if (activeReign) {
+          addBtn.style.opacity = '0.45';
+          addBtn.style.cursor = 'not-allowed';
+        }
+        addBtn.addEventListener('click', () => openNewReignModal(champ.name));
+        top.appendChild(addBtn);
+
+        champCard.appendChild(top);
+
+        const historyList = document.createElement('div');
+        historyList.className = 'reign-history-list';
+
+        const champReigns = state.reigns
+          .filter(r => r.champName === champ.name)
+          .sort((a, b) => {
+            if (!a.concluded && b.concluded) return -1;
+            if (a.concluded && !b.concluded) return 1;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+
+        if (champReigns.length === 0) {
+          const emptyNote = document.createElement('div');
+          emptyNote.style.fontSize = '12px';
+          emptyNote.style.color = 'var(--text-dim)';
+          emptyNote.textContent = 'Aucun regne enregistré manuellement.';
+          historyList.appendChild(emptyNote);
+        } else {
+          champReigns.forEach(reign => {
+            const holderName = getReignHolderDisplayName(reign);
+            const computedDays = reign.concluded
+              ? (typeof reign.days === 'number' ? reign.days : calculateReignDays(reign.startDate, reign.endDate))
+              : calculateReignDays(reign.startDate, reign.endDate || '');
+
+            const row = document.createElement('div');
+            row.className = 'reign-entry-row' + (!reign.concluded ? ' is-active' : '');
+
+            const mainLine = document.createElement('div');
+            mainLine.className = 'reign-entry-main';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'reign-sup-name';
+            nameSpan.textContent = reign.reignNumber > 1 ? `${holderName} (Regne #${reign.reignNumber})` : holderName;
+            mainLine.appendChild(nameSpan);
+
+            const daysSpan = document.createElement('span');
+            daysSpan.className = 'reign-days-pill';
+            daysSpan.textContent = `${computedDays} ${computedDays > 1 ? 'jours' : 'jour'}`;
+            mainLine.appendChild(daysSpan);
+
+            row.appendChild(mainLine);
+
+            const metaLine = document.createElement('div');
+            metaLine.className = 'reign-entry-meta';
+
+            const statusSpan = document.createElement('span');
+            statusSpan.className = 'reign-status-tag';
+            const dateRangeText = `${reign.startDate || '--/--/--'}${reign.endDate ? ' → ' + reign.endDate : ''}`;
+            statusSpan.textContent = !reign.concluded
+              ? `Regne en cours · ${dateRangeText}`
+              : `Regne conclu · ${dateRangeText}`;
+            metaLine.appendChild(statusSpan);
+
+            const actionsBox = document.createElement('div');
+            actionsBox.className = 'reign-entry-actions';
+
+            if (!reign.concluded) {
+              const editDatesBtn = document.createElement('button');
+              editDatesBtn.type = 'button';
+              editDatesBtn.className = 'btn-reign-action';
+              editDatesBtn.textContent = 'Modifier dates';
+              editDatesBtn.addEventListener('click', () => openEditReignDatesModal(reign.id));
+              actionsBox.appendChild(editDatesBtn);
+
+              const concludeBtn = document.createElement('button');
+              concludeBtn.type = 'button';
+              concludeBtn.className = 'btn-reign-conclude';
+              concludeBtn.textContent = 'Conclure le regne';
+              concludeBtn.addEventListener('click', () => concludeReign(reign.id));
+              actionsBox.appendChild(concludeBtn);
+            }
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-remove';
+            delBtn.style.padding = '3px 7px';
+            delBtn.style.fontSize = '11px';
+            delBtn.textContent = '✕';
+            delBtn.addEventListener('click', () => deleteReignEntry(reign.id));
+            actionsBox.appendChild(delBtn);
+
+            metaLine.appendChild(actionsBox);
+            row.appendChild(metaLine);
+            historyList.appendChild(row);
+          });
+        }
+
+        champCard.appendChild(historyList);
+        block.appendChild(champCard);
+      });
+
+      container.appendChild(block);
+    });
+  }
+
+  function render() {
+    enforceUniqueSoloChampionships();
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    const sort = document.getElementById('sortSelect').value;
+    const ranksByChamp = computeContenderRanksByChampionship();
+
+    document.getElementById('totalMembers').textContent = state.superstars.length + ' membres';
+
+    let enriched = state.superstars.map(s => {
+      const total = s.wins + s.losses;
+      const ratio = total === 0 ? 0 : Math.round((s.wins / total) * 100);
+      const eligibleChamps = getSupEligibleActiveChamps(s);
+      const activeChamp = eligibleChamps.some(c => c.name === s.selectedChamp)
+        ? s.selectedChamp
+        : (eligibleChamps[0] ? eligibleChamps[0].name : '');
+
+      const isHolderOfSelected = activeChamp ? doesSupHoldChamp(s, activeChamp) : false;
+      const pts = activeChamp ? getPointsForChamp(s, activeChamp) : 0;
+      const contenderRank = (activeChamp && !isHolderOfSelected && ranksByChamp[activeChamp] && ranksByChamp[activeChamp][s.id])
+        ? ranksByChamp[activeChamp][s.id]
+        : null;
+
+      return {
+        ...s,
+        activeChamp,
+        ratio,
+        isHolderOfSelected,
+        currentPts: pts,
+        contenderRank
+      };
+    });
+
+    enriched = enriched.filter(s => {
+      const matchName = s.name.toLowerCase().includes(query);
+      const matchGender = genderFilter === 'Tous' || s.gender === genderFilter;
+      return matchName && matchGender;
+    });
+
+    enriched.sort((a, b) => {
+      if (sort === 'az') return a.name.localeCompare(b.name, 'fr');
+      if (sort === 'za') return b.name.localeCompare(a.name, 'fr');
+      if (sort === 'w_desc') return b.wins - a.wins;
+      if (sort === 'w_asc') return a.wins - b.wins;
+      if (sort === 'l_desc') return b.losses - a.losses;
+      if (sort === 'l_asc') return a.losses - b.losses;
+      if (sort === 'r_desc') return b.ratio - a.ratio;
+      if (sort === 'r_asc') return a.ratio - b.ratio;
+      if (sort === 'apte') return a.status.localeCompare(b.status, 'fr');
+      if (sort === 'blesse') return b.status.localeCompare(a.status, 'fr');
+      return 0;
+    });
+
+    document.getElementById('filteredCount').textContent = enriched.length + ' résultats';
+
+    const container = document.getElementById('listContainer');
+    container.innerHTML = '';
+
+    if (enriched.length === 0) {
+      container.innerHTML = '<div class="empty-box">Aucune superstar trouvée.</div>';
+      return;
+    }
+
+    enriched.forEach(s => {
+      const isApte = s.status === 'Apte';
+      const color = getGaugeColor(s.ratio, s.wins, s.losses);
+      const eligibleChamps = getSupEligibleActiveChamps(s);
+      const eligibleNames = eligibleChamps.map(c => c.name);
+      const heldList = Array.isArray(s.heldTitles)
+        ? s.heldTitles.filter(t => eligibleNames.includes(t))
+        : [];
+      const holdsAnyTitle = heldList.length > 0;
+
+      const card = document.createElement('div');
+      card.className = 'card' + (holdsAnyTitle ? ' is-champion' : '');
+
+      const accentBar = document.createElement('div');
+      accentBar.className = 'card-accent-bar';
+      card.appendChild(accentBar);
+
+      const cardHead = document.createElement('div');
+      cardHead.className = 'card-head';
+
+      const supInfo = document.createElement('div');
+      supInfo.className = 'sup-info';
+
+      const nameLineEl = document.createElement('div');
+      nameLineEl.className = 'sup-name-line';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'sup-name';
+      nameEl.textContent = s.name;
+      nameLineEl.appendChild(nameEl);
+
+      const inlineStanding = document.createElement('span');
+      if (!s.activeChamp) {
+        inlineStanding.className = 'sup-inline-standing';
+        inlineStanding.textContent = '-';
+      } else if (s.isHolderOfSelected) {
+        inlineStanding.className = 'sup-inline-standing is-champ';
+        inlineStanding.textContent = s.gender === 'Féminin' ? 'Championne' : 'Champion';
+      } else if (s.contenderRank === 1) {
+        inlineStanding.className = 'sup-inline-standing is-n1';
+        inlineStanding.textContent = `${s.currentPts} pts · Challenger n°1`;
+      } else if (s.contenderRank) {
+        inlineStanding.className = 'sup-inline-standing';
+        inlineStanding.textContent = `${s.currentPts} pts · ${s.contenderRank}e`;
+      } else {
+        inlineStanding.className = 'sup-inline-standing';
+        inlineStanding.textContent = `${s.currentPts} pts`;
+      }
+      nameLineEl.appendChild(inlineStanding);
+      supInfo.appendChild(nameLineEl);
+
+      const tagsRow = document.createElement('div');
+      tagsRow.className = 'sup-tags';
+
+      const genderTag = document.createElement('span');
+      genderTag.className = 'tag-gender';
+      genderTag.textContent = s.gender;
+      tagsRow.appendChild(genderTag);
+
+      if (holdsAnyTitle) {
+        const currentTitleName = heldList[cycleTick % heldList.length];
+        const titleBadge = document.createElement('span');
+        titleBadge.className = 'tag-title-cycle';
+        titleBadge.textContent = currentTitleName;
+        tagsRow.appendChild(titleBadge);
+      }
+
+      supInfo.appendChild(tagsRow);
+      cardHead.appendChild(supInfo);
+
+      const headControls = document.createElement('div');
+      headControls.className = 'head-controls';
+
+      const statusBtn = document.createElement('button');
+      statusBtn.className = 'status-toggle ' + (isApte ? 'status-apte' : 'status-blesse');
+      statusBtn.innerHTML = `<span class="status-dot"></span>${s.status}`;
+      statusBtn.addEventListener('click', () => toggleStatus(s.id));
+      headControls.appendChild(statusBtn);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn-remove';
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', () => openDeleteModal(s.id, s.name));
+      headControls.appendChild(delBtn);
+
+      cardHead.appendChild(headControls);
+      card.appendChild(cardHead);
+
+      const recordRow = document.createElement('div');
+      recordRow.className = 'record-row';
+      recordRow.innerHTML = `
+        <span class="record-text"><strong>${s.wins}</strong> V · <strong>${s.losses}</strong> D</span>
+        <span class="ratio-number">${s.ratio} %</span>
+      `;
+      card.appendChild(recordRow);
+
+      const gaugeTrack = document.createElement('div');
+      gaugeTrack.className = 'gauge-track';
+      const fillWidth = (s.ratio === 0 && s.losses > 0) ? 100 : s.ratio;
+      const fillOpacity = (s.ratio === 0 && s.losses > 0) ? '0.85' : '1';
+      gaugeTrack.innerHTML = `<div class="gauge-fill" style="width:${fillWidth}%; background:${color}; opacity:${fillOpacity}; box-shadow: 0 0 8px rgba(255, 23, 68, 0.55);"></div>`;
+      card.appendChild(gaugeTrack);
+
+      const champBar = document.createElement('div');
+      champBar.className = 'champ-bar';
+
+      const champSel = document.createElement('select');
+      champSel.className = 'champ-select';
+      if (eligibleChamps.length === 0) {
+        const emptyOpt = document.createElement('option');
+        emptyOpt.value = '';
+        emptyOpt.textContent = 'Aucun championnat actif';
+        emptyOpt.disabled = true;
+        emptyOpt.selected = true;
+        champSel.appendChild(emptyOpt);
+      }
+      eligibleChamps.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.name;
+        opt.textContent = c.name;
+        if (c.name === s.activeChamp) opt.selected = true;
+        champSel.appendChild(opt);
+      });
+      const editOpt = document.createElement('option');
+      editOpt.value = '__EDIT__';
+      editOpt.textContent = 'Modifier';
+      champSel.appendChild(editOpt);
+      champSel.addEventListener('change', (e) => changeChamp(s.id, e.target.value));
+      champBar.appendChild(champSel);
+
+      const titreBtn = document.createElement('button');
+      titreBtn.className = 'btn-titre' + (holdsAnyTitle ? ' active-holder' : '');
+      titreBtn.textContent = 'Titre';
+      titreBtn.addEventListener('click', () => openHeldTitlesModal(s.id));
+      champBar.appendChild(titreBtn);
+
+      const cmdSel = document.createElement('select');
+      cmdSel.className = 'cmd-select';
+      ['±', '+1V', '-1V', '+1D', '-1D', '+1PT', '-1PT'].forEach(cmd => {
+        const opt = document.createElement('option');
+        opt.value = cmd === '±' ? '' : cmd;
+        opt.textContent = cmd;
+        cmdSel.appendChild(opt);
+      });
+      cmdSel.addEventListener('change', (e) => {
+        const val = e.target.value;
+        e.target.value = '';
+        applyCommand(s.id, val);
+      });
+      champBar.appendChild(cmdSel);
+      card.appendChild(champBar);
+      container.appendChild(card);
+    });
+
+    renderStandings();
+    renderTeams();
+    renderMatchmaking();
+    renderReigns();
+  }
+
+  // --- MATCHMAKING ---
+  const MATCH_STYLES_CONFIG = {
+    'One vs One':     { mode: 'vs',  perSide: 1, total: 2 },
+    'Two vs Two':     { mode: 'vs',  perSide: 2, total: 4 },
+    'Three vs Three': { mode: 'vs',  perSide: 3, total: 6 },
+    'Four vs Four':   { mode: 'vs',  perSide: 4, total: 8 },
+    'Five vs Five':   { mode: 'vs',  perSide: 5, total: 10 },
+    'Triple Threat':  { mode: 'ffa', perSide: 0, total: 3 },
+    'Fatal For Way':  { mode: 'ffa', perSide: 0, total: 4 },
+    'Five Way':       { mode: 'ffa', perSide: 0, total: 5 },
+    'Six Way':        { mode: 'ffa', perSide: 0, total: 6 },
+    'Height Way':     { mode: 'ffa', perSide: 0, total: 8 }
+  };
+
+  let editingMatchId = null;
+  let draftMatchStyle = 'One vs One';
+  let activeMatchSide = 1;
+  let draftSide1Ids = [];
+  let draftSide2Ids = [];
+  let draftFfaIds = [];
+  let pendingDeleteMatchId = null;
+  let pendingWinnerChange = null;
+
+  function ensureMatchesState() {
+    if (!Array.isArray(state.matches)) {
+      state.matches = [];
+    }
+  }
+
+  function parseDateJJMMAA(dateStr) {
+    if (!dateStr || typeof dateStr !== 'string') return null;
+    const m = dateStr.trim().match(/^(\d{2})\/(\d{2})\/(\d{2})$/);
+    if (!m) return null;
+    const day = Number(m[1]);
+    const month = Number(m[2]);
+    const year = 2000 + Number(m[3]);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const dt = new Date(year, month - 1, day);
+    if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return null;
+    return dt.getTime();
+  }
+
+  function formatMatchDateInput(inputEl) {
+    let digits = inputEl.value.replace(/\D/g, '').slice(0, 6);
+    let out = '';
+    if (digits.length > 0) out += digits.slice(0, 2);
+    if (digits.length > 2) out += '/' + digits.slice(2, 4);
+    if (digits.length > 4) out += '/' + digits.slice(4, 6);
+    inputEl.value = out;
+  }
+
+  function getMatchAllParticipantIds(match) {
+    if (match.mode === 'vs') {
+      return [...(match.side1Ids || []), ...(match.side2Ids || [])];
+    }
+    return [...(match.ffaIds || [])];
+  }
+
+  function getMatchGender(match) {
+    const ids = getMatchAllParticipantIds(match);
+    for (const id of ids) {
+      const sup = state.superstars.find(s => s.id === id);
+      if (sup && (sup.gender === 'Masculin' || sup.gender === 'Féminin')) {
+        return sup.gender;
+      }
+    }
+    return match.gender || 'Masculin';
+  }
+
+  function getDraftGenderLock() {
+    const allDraft = [...draftSide1Ids, ...draftSide2Ids, ...draftFfaIds];
+    for (const id of allDraft) {
+      const sup = state.superstars.find(s => s.id === id);
+      if (sup && (sup.gender === 'Masculin' || sup.gender === 'Féminin')) {
+        return sup.gender;
+      }
+    }
+    return null;
+  }
+
+  function computeCurrentRatioScore(ids) {
+    const validSups = (ids || [])
+      .map(id => state.superstars.find(s => s.id === id))
+      .filter(Boolean);
+    if (validSups.length === 0) return '0.0';
+    let totalW = 0;
+    let totalL = 0;
+    validSups.forEach(s => {
+      totalW += Number(s.wins) || 0;
+      totalL += Number(s.losses) || 0;
+    });
+    const totalMatches = totalW + totalL;
+    if (totalMatches === 0) return '5.0';
+    const score = (totalW / totalMatches) * 10;
+    return score.toFixed(1);
+  }
+
+  function getMatchSideRatings(match) {
+    if (match.mode === 'vs') {
+      const r1 = match.side1Rating !== undefined && match.side1Rating !== ''
+        ? String(match.side1Rating)
+        : computeCurrentRatioScore(match.side1Ids || []);
+      const r2 = match.side2Rating !== undefined && match.side2Rating !== ''
+        ? String(match.side2Rating)
+        : computeCurrentRatioScore(match.side2Ids || []);
+      return { r1, r2 };
+    }
+    const ffaIds = match.ffaIds || [];
+    const savedMap = (match.ffaRatings && typeof match.ffaRatings === 'object') ? match.ffaRatings : {};
+    const ffaMap = {};
+    ffaIds.forEach(id => {
+      ffaMap[id] = savedMap[id] !== undefined ? String(savedMap[id]) : computeCurrentRatioScore([id]);
+    });
+    return { ffaMap };
+  }
+
+  function getMatchWinnerLabel(match, winnerKey) {
+    if (!winnerKey) return '';
+    if (match.mode === 'vs') {
+      if (winnerKey === 'side1') {
+        const names = (match.side1Ids || []).map(id => getSupNameById(id)).filter(Boolean);
+        return `Côté 1 (${names.join(' & ')})`;
+      }
+      if (winnerKey === 'side2') {
+        const names = (match.side2Ids || []).map(id => getSupNameById(id)).filter(Boolean);
+        return `Côté 2 (${names.join(' & ')})`;
+      }
+    } else {
+      const sup = state.superstars.find(s => s.id === winnerKey);
+      return sup ? sup.name : '';
+    }
+    return '';
+  }
+
+  function getMatchWinnersAndLosers(match, winnerKey) {
+    if (!winnerKey) return { winners: [], losers: [] };
+    if (match.mode === 'vs') {
+      const s1 = match.side1Ids || [];
+      const s2 = match.side2Ids || [];
+      if (winnerKey === 'side1') return { winners: s1, losers: s2 };
+      if (winnerKey === 'side2') return { winners: s2, losers: s1 };
+    } else {
+      const all = match.ffaIds || [];
+      return {
+        winners: all.includes(winnerKey) ? [winnerKey] : [],
+        losers: all.filter(id => id !== winnerKey)
+      };
+    }
+    return { winners: [], losers: [] };
+  }
+
+  function applyMatchOutcomeDelta(match, winnerKey, sign) {
+    const { winners, losers } = getMatchWinnersAndLosers(match, winnerKey);
+    winners.forEach(id => {
+      const sup = state.superstars.find(s => s.id === id);
+      if (sup) sup.wins = Math.max(0, (Number(sup.wins) || 0) + sign);
+    });
+    losers.forEach(id => {
+      const sup = state.superstars.find(s => s.id === id);
+      if (sup) sup.losses = Math.max(0, (Number(sup.losses) || 0) + sign);
+    });
+  }
+
+  function handleMatchWinnerSelectChange(matchId, nextWinnerKey) {
+    ensureMatchesState();
+    const match = state.matches.find(m => m.id === matchId);
+    if (!match) return;
+
+    const prevWinnerKey = match.winnerKey || '';
+    if (prevWinnerKey === nextWinnerKey) return;
+
+    if (!prevWinnerKey && nextWinnerKey) {
+      applyMatchOutcomeDelta(match, nextWinnerKey, +1);
+      match.winnerKey = nextWinnerKey;
+      saveState();
+      render();
+      showToast('Résultat enregistré et stats mises à jour');
+      return;
+    }
+
+    if (prevWinnerKey && nextWinnerKey && prevWinnerKey !== nextWinnerKey) {
+      const prevLabel = getMatchWinnerLabel(match, prevWinnerKey);
+      const nextLabel = getMatchWinnerLabel(match, nextWinnerKey);
+      pendingWinnerChange = { matchId, nextWinnerKey };
+      document.getElementById('confirmWinnerMessage').innerHTML =
+        `Es-tu sûr de vouloir modifier le vainqueur de <span class="confirm-highlight">${prevLabel}</span> vers <span class="confirm-highlight">${nextLabel}</span> ?<br><br>L'ancien résultat sera annulé (-1V / -1D) et le nouveau sera appliqué (+1V / +1D) dans le Roster.`;
+      document.getElementById('confirmWinnerModal').classList.add('open');
+      renderMatchmaking();
+    }
+  }
+
+  function cancelWinnerChange() {
+    pendingWinnerChange = null;
+    document.getElementById('confirmWinnerModal').classList.remove('open');
+    renderMatchmaking();
+  }
+
+  function confirmWinnerChange() {
+    if (!pendingWinnerChange) return;
+    ensureMatchesState();
+    const { matchId, nextWinnerKey } = pendingWinnerChange;
+    const match = state.matches.find(m => m.id === matchId);
+    if (match && match.winnerKey && match.winnerKey !== nextWinnerKey) {
+      applyMatchOutcomeDelta(match, match.winnerKey, -1);
+      applyMatchOutcomeDelta(match, nextWinnerKey, +1);
+      match.winnerKey = nextWinnerKey;
+      saveState();
+      render();
+      showToast('Résultat modifié et stats ajustées');
+    }
+    pendingWinnerChange = null;
+    document.getElementById('confirmWinnerModal').classList.remove('open');
+  }
+
+  function openMatchModal(matchId) {
+    ensureMatchesState();
+    editingMatchId = matchId || null;
+    activeMatchSide = 1;
+    document.getElementById('matchParticipantSearch').value = '';
+
+    if (editingMatchId) {
+      const existing = state.matches.find(m => m.id === editingMatchId);
+      if (!existing) return;
+      if (existing.winnerKey) {
+        showToast('Match verrouillé : résultat déjà enregistré');
+        return;
+      }
+      document.getElementById('matchModalTitle').textContent = 'Modifier le match';
+      draftMatchStyle = MATCH_STYLES_CONFIG[existing.style] ? existing.style : 'One vs One';
+      document.getElementById('matchStyleSelect').value = draftMatchStyle;
+      draftSide1Ids = Array.isArray(existing.side1Ids) ? [...existing.side1Ids] : [];
+      draftSide2Ids = Array.isArray(existing.side2Ids) ? [...existing.side2Ids] : [];
+      draftFfaIds = Array.isArray(existing.ffaIds) ? [...existing.ffaIds] : [];
+      document.getElementById('matchDateInput').value = existing.dateStr || '';
+    } else {
+      document.getElementById('matchModalTitle').textContent = 'Nouveau match';
+      draftMatchStyle = 'One vs One';
+      document.getElementById('matchStyleSelect').value = draftMatchStyle;
+      draftSide1Ids = [];
+      draftSide2Ids = [];
+      draftFfaIds = [];
+      document.getElementById('matchDateInput').value = '';
+    }
+
+    syncMatchUiForStyle();
+    document.getElementById('matchModal').classList.add('open');
+  }
+
+  function closeMatchModal() {
+    editingMatchId = null;
+    draftSide1Ids = [];
+    draftSide2Ids = [];
+    draftFfaIds = [];
+    document.getElementById('matchModal').classList.remove('open');
+  }
+
+  function onMatchStyleChange() {
+    draftMatchStyle = document.getElementById('matchStyleSelect').value;
+    const cfg = MATCH_STYLES_CONFIG[draftMatchStyle] || MATCH_STYLES_CONFIG['One vs One'];
+    if (cfg.mode === 'vs') {
+      draftSide1Ids = draftSide1Ids.slice(0, cfg.perSide);
+      draftSide2Ids = draftSide2Ids.slice(0, cfg.perSide);
+      draftFfaIds = [];
+    } else {
+      draftFfaIds = draftFfaIds.slice(0, cfg.total);
+      draftSide1Ids = [];
+      draftSide2Ids = [];
+    }
+    activeMatchSide = 1;
+    syncMatchUiForStyle();
+  }
+
+  function setActiveMatchSide(sideNum) {
+    activeMatchSide = sideNum;
+    syncMatchUiForStyle();
+  }
+
+  function clearMatchParticipants() {
+    draftSide1Ids = [];
+    draftSide2Ids = [];
+    draftFfaIds = [];
+    syncMatchUiForStyle();
+  }
+
+  function isTeamMatchStyle(styleName) {
+    return ['Two vs Two', 'Three vs Three', 'Four vs Four', 'Five vs Five'].includes(styleName);
+  }
+
+  function getTeamTagRacePriorityIds(team, lockGender) {
+    const mIds = Array.isArray(team.memberIds) ? team.memberIds : [];
+    const validMembers = mIds.filter(id => {
+      const sup = state.superstars.find(s => s.id === id);
+      if (!sup) return false;
+      if (lockGender && sup.gender !== lockGender) return false;
+      return true;
+    });
+
+    const raceIds = [];
+    if (!lockGender || lockGender === 'Masculin') {
+      (Array.isArray(team.maleRaceMemberIds) ? team.maleRaceMemberIds : []).forEach(id => {
+        if (validMembers.includes(id) && !raceIds.includes(id) && raceIds.length < 2) {
+          raceIds.push(id);
+        }
+      });
+    }
+    if (!lockGender || lockGender === 'Féminin') {
+      (Array.isArray(team.femaleRaceMemberIds) ? team.femaleRaceMemberIds : []).forEach(id => {
+        if (validMembers.includes(id) && !raceIds.includes(id) && raceIds.length < 2) {
+          raceIds.push(id);
+        }
+      });
+    }
+
+    for (const id of validMembers) {
+      if (raceIds.length >= 2) break;
+      if (!raceIds.includes(id)) {
+        raceIds.push(id);
+      }
+    }
+
+    return [...raceIds, ...validMembers.filter(id => !raceIds.includes(id))];
+  }
+
+  function populateQuickTeamSelect() {
+    const rowEl = document.getElementById('matchTeamQuickRow');
+    const selEl = document.getElementById('matchQuickTeamSelect');
+    const chipsBar = document.getElementById('matchTeamChipsBar');
+
+    if (!isTeamMatchStyle(draftMatchStyle)) {
+      rowEl.style.display = 'none';
+      return;
+    }
+
+    ensureTeamsState();
+    const lockGender = getDraftGenderLock();
+
+    const eligibleTeams = (state.teams || []).filter(t => {
+      const mIds = Array.isArray(t.memberIds) ? t.memberIds : [];
+      if (mIds.length === 0) return false;
+      const members = mIds.map(id => state.superstars.find(s => s.id === id)).filter(Boolean);
+      if (members.length === 0) return false;
+      if (lockGender) {
+        const hasMatchingGender = members.some(m => m.gender === lockGender);
+        if (!hasMatchingGender) return false;
+      }
+      return true;
+    });
+
+    if (eligibleTeams.length === 0) {
+      rowEl.style.display = 'none';
+      return;
+    }
+
+    rowEl.style.display = 'flex';
+    selEl.innerHTML = `<option value="">-- Charger une équipe tag sur Côté ${activeMatchSide} (modifiable) --</option>`;
+    chipsBar.innerHTML = '';
+
+    eligibleTeams.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = `${t.name} (${(t.memberIds || []).length} membres)`;
+      selEl.appendChild(opt);
+
+      const chipBtn = document.createElement('button');
+      chipBtn.type = 'button';
+      chipBtn.className = 'mm-team-chip-btn';
+      chipBtn.textContent = `+ ${t.name}`;
+      chipBtn.addEventListener('click', () => applyQuickTeamToActiveSide(t.id));
+      chipsBar.appendChild(chipBtn);
+    });
+  }
+
+  function applyQuickTeamToActiveSide(teamId) {
+    if (!teamId) return;
+    if (!isTeamMatchStyle(draftMatchStyle)) return;
+    const cfg = MATCH_STYLES_CONFIG[draftMatchStyle] || MATCH_STYLES_CONFIG['Two vs Two'];
+    const team = (state.teams || []).find(t => t.id === teamId);
+    if (!team || !Array.isArray(team.memberIds)) return;
+
+    const lockGender = getDraftGenderLock();
+    const orderedIds = getTeamTagRacePriorityIds(team, lockGender);
+
+    if (cfg.mode === 'vs') {
+      const otherArr = activeMatchSide === 1 ? draftSide2Ids : draftSide1Ids;
+      const targetArr = activeMatchSide === 1 ? draftSide1Ids : draftSide2Ids;
+      targetArr.length = 0;
+      for (const id of orderedIds) {
+        if (targetArr.length >= cfg.perSide) break;
+        if (!otherArr.includes(id) && !targetArr.includes(id)) {
+          targetArr.push(id);
+        }
+      }
+    }
+
+    document.getElementById('matchQuickTeamSelect').value = '';
+    syncMatchUiForStyle();
+    showToast(`Équipe "${team.name}" chargée (priorité membres 1 & 2, modifiable)`);
+  }
+
+  function syncMatchUiForStyle() {
+    const cfg = MATCH_STYLES_CONFIG[draftMatchStyle] || MATCH_STYLES_CONFIG['One vs One'];
+    const tabsEl = document.getElementById('matchSideTabsContainer');
+    const tab1 = document.getElementById('tabSide1');
+    const tab2 = document.getElementById('tabSide2');
+
+    if (cfg.mode === 'vs') {
+      tabsEl.style.display = 'grid';
+      tab1.textContent = `Côté 1 (${draftSide1Ids.length}/${cfg.perSide})`;
+      tab2.textContent = `Côté 2 (${draftSide2Ids.length}/${cfg.perSide})`;
+      tab1.classList.toggle('active', activeMatchSide === 1);
+      tab2.classList.toggle('active', activeMatchSide === 2);
+    } else {
+      tabsEl.style.display = 'none';
+    }
+
+    const lockGender = getDraftGenderLock();
+    const divEl = document.getElementById('matchDivisionInfo');
+    divEl.textContent = lockGender
+      ? `Division : ${lockGender} uniquement`
+      : 'Division : Libre (teams ou superstars hors team)';
+
+    populateQuickTeamSelect();
+    renderMatchParticipantPicker();
+
+    const sumEl = document.getElementById('matchSelectedSummary');
+    if (cfg.mode === 'vs') {
+      const n1 = draftSide1Ids.map(id => getSupNameById(id)).filter(Boolean);
+      const n2 = draftSide2Ids.map(id => getSupNameById(id)).filter(Boolean);
+      sumEl.innerHTML = `<strong>Côté 1 :</strong> ${n1.length ? n1.join(', ') : 'Aucun'}<br><strong>Côté 2 :</strong> ${n2.length ? n2.join(', ') : 'Aucun'}`;
+    } else {
+      const nAll = draftFfaIds.map(id => getSupNameById(id)).filter(Boolean);
+      sumEl.innerHTML = `<strong>Participants (${nAll.length}/${cfg.total}) :</strong> ${nAll.length ? nAll.join(', ') : 'Aucun'}`;
+    }
+  }
+
+  function renderMatchParticipantPicker() {
+    const cfg = MATCH_STYLES_CONFIG[draftMatchStyle] || MATCH_STYLES_CONFIG['One vs One'];
+    const query = (document.getElementById('matchParticipantSearch').value || '').toLowerCase().trim();
+    const box = document.getElementById('matchParticipantPicker');
+    const lockGender = getDraftGenderLock();
+
+    const filtered = state.superstars.filter(s => s.name.toLowerCase().includes(query));
+    box.innerHTML = '';
+
+    if (filtered.length === 0) {
+      box.innerHTML = '<div class="empty-box" style="padding:14px;">Aucune superstar trouvée.</div>';
+      return;
+    }
+
+    filtered.forEach(sup => {
+      const isWrongGender = Boolean(lockGender && sup.gender !== lockGender);
+      const supTeams = getTeamsContainingSuperstar(sup.id).map(t => t.name);
+      const teamLabel = supTeams.length > 0 ? supTeams[0] : 'Hors team';
+
+      let isChecked = false;
+      let badgeText = `${sup.gender} · ${teamLabel}`;
+      let isFull = false;
+
+      if (cfg.mode === 'vs') {
+        const inSide1 = draftSide1Ids.includes(sup.id);
+        const inSide2 = draftSide2Ids.includes(sup.id);
+        isChecked = activeMatchSide === 1 ? inSide1 : inSide2;
+        if (inSide1) badgeText = `Côté 1 · ${teamLabel}`;
+        else if (inSide2) badgeText = `Côté 2 · ${teamLabel}`;
+
+        const currentArr = activeMatchSide === 1 ? draftSide1Ids : draftSide2Ids;
+        const otherArr = activeMatchSide === 1 ? draftSide2Ids : draftSide1Ids;
+        isFull = (!isChecked && (currentArr.length >= cfg.perSide || otherArr.includes(sup.id)));
+      } else {
+        isChecked = draftFfaIds.includes(sup.id);
+        isFull = (!isChecked && draftFfaIds.length >= cfg.total);
+      }
+
+      const disabled = isWrongGender || isFull;
+
+      const row = document.createElement('div');
+      row.className = 'team-member-check';
+      if (isWrongGender) row.style.opacity = '0.4';
+
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = isChecked;
+      cb.disabled = disabled;
+      cb.addEventListener('change', () => {
+        if (isWrongGender) {
+          cb.checked = false;
+          showToast('Aucun match mixte autorisé');
+          return;
+        }
+        if (cfg.mode === 'vs') {
+          if (activeMatchSide === 1) {
+            if (cb.checked) {
+              if (draftSide1Ids.length >= cfg.perSide) {
+                cb.checked = false;
+                showToast(`Maximum ${cfg.perSide} par côté`);
+                return;
+              }
+              if (!draftSide1Ids.includes(sup.id)) draftSide1Ids.push(sup.id);
+            } else {
+              draftSide1Ids = draftSide1Ids.filter(id => id !== sup.id);
+            }
+          } else {
+            if (cb.checked) {
+              if (draftSide2Ids.length >= cfg.perSide) {
+                cb.checked = false;
+                showToast(`Maximum ${cfg.perSide} par côté`);
+                return;
+              }
+              if (!draftSide2Ids.includes(sup.id)) draftSide2Ids.push(sup.id);
+            } else {
+              draftSide2Ids = draftSide2Ids.filter(id => id !== sup.id);
+            }
+          }
+        } else {
+          if (cb.checked) {
+            if (draftFfaIds.length >= cfg.total) {
+              cb.checked = false;
+              showToast(`Maximum ${cfg.total} participants`);
+              return;
+            }
+            if (!draftFfaIds.includes(sup.id)) draftFfaIds.push(sup.id);
+          } else {
+            draftFfaIds = draftFfaIds.filter(id => id !== sup.id);
+          }
+        }
+        syncMatchUiForStyle();
+      });
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = sup.name;
+
+      const metaSpan = document.createElement('span');
+      metaSpan.className = 'team-member-meta';
+      metaSpan.textContent = isWrongGender ? `${sup.gender} (Mixte)` : badgeText;
+
+      label.appendChild(cb);
+      label.appendChild(nameSpan);
+      row.appendChild(label);
+      row.appendChild(metaSpan);
+      box.appendChild(row);
+    });
+  }
+
+  function saveMatchModal() {
+    ensureMatchesState();
+    const cfg = MATCH_STYLES_CONFIG[draftMatchStyle] || MATCH_STYLES_CONFIG['One vs One'];
+    const dateStr = document.getElementById('matchDateInput').value.trim();
+
+    if (!parseDateJJMMAA(dateStr)) {
+      showToast('Entre une date valide au format JJ/MM/AA');
+      return;
+    }
+
+    let allIds = [];
+    if (cfg.mode === 'vs') {
+      if (draftSide1Ids.length !== cfg.perSide || draftSide2Ids.length !== cfg.perSide) {
+        showToast(`Sélectionne ${cfg.perSide} participant(s) par côté`);
+        return;
+      }
+      allIds = [...draftSide1Ids, ...draftSide2Ids];
+    } else {
+      if (draftFfaIds.length !== cfg.total) {
+        showToast(`Sélectionne exactement ${cfg.total} participants`);
+        return;
+      }
+      allIds = [...draftFfaIds];
+    }
+
+    const genders = new Set(
+      allIds.map(id => {
+        const sup = state.superstars.find(s => s.id === id);
+        return sup ? sup.gender : null;
+      }).filter(Boolean)
+    );
+    if (genders.size !== 1) {
+      showToast("Les hommes et les femmes ne peuvent pas s'affronter");
+      return;
+    }
+    const matchGender = [...genders][0];
+
+    const frozenSide1Rating = cfg.mode === 'vs' ? computeCurrentRatioScore(draftSide1Ids) : '';
+    const frozenSide2Rating = cfg.mode === 'vs' ? computeCurrentRatioScore(draftSide2Ids) : '';
+    const frozenFfaRatings = {};
+    if (cfg.mode === 'ffa') {
+      draftFfaIds.forEach(id => {
+        frozenFfaRatings[id] = computeCurrentRatioScore([id]);
+      });
+    }
+
+    if (editingMatchId) {
+      const existing = state.matches.find(m => m.id === editingMatchId);
+      if (existing) {
+        if (existing.winnerKey) {
+          showToast('Impossible de modifier un match avec résultat');
+          return;
+        }
+        existing.style = draftMatchStyle;
+        existing.mode = cfg.mode;
+        existing.gender = matchGender;
+        existing.side1Ids = cfg.mode === 'vs' ? [...draftSide1Ids] : [];
+        existing.side2Ids = cfg.mode === 'vs' ? [...draftSide2Ids] : [];
+        existing.ffaIds = cfg.mode === 'ffa' ? [...draftFfaIds] : [];
+        existing.side1Rating = frozenSide1Rating;
+        existing.side2Rating = frozenSide2Rating;
+        existing.ffaRatings = frozenFfaRatings;
+        existing.dateStr = dateStr;
+      }
+      showToast('Match mis à jour');
+    } else {
+      state.matches.push({
+        id: 'match_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        style: draftMatchStyle,
+        mode: cfg.mode,
+        gender: matchGender,
+        side1Ids: cfg.mode === 'vs' ? [...draftSide1Ids] : [],
+        side2Ids: cfg.mode === 'vs' ? [...draftSide2Ids] : [],
+        ffaIds: cfg.mode === 'ffa' ? [...draftFfaIds] : [],
+        side1Rating: frozenSide1Rating,
+        side2Rating: frozenSide2Rating,
+        ffaRatings: frozenFfaRatings,
+        dateStr,
+        winnerKey: '',
+        createdAt: Date.now()
+      });
+      showToast('Match créé');
+    }
+
+    saveState();
+    closeMatchModal();
+    renderMatchmaking();
+  }
+
+  function openDeleteMatchModal(matchId, labelText) {
+    try {
+      ensureMatchesState();
+      const match = state.matches.find(m => m.id === matchId);
+      if (match && match.winnerKey) {
+        showToast('Impossible de supprimer un match avec résultat');
+        return;
+      }
+      pendingDeleteMatchId = matchId;
+      const labelEl = document.getElementById('deleteMatchTargetLabel');
+      const modalEl = document.getElementById('deleteMatchModal');
+      if (labelEl) labelEl.textContent = labelText || '';
+      if (modalEl) modalEl.classList.add('open');
+    } catch (err) {
+      console.error('openDeleteMatchModal error:', err);
+      pendingDeleteMatchId = null;
+    }
+  }
+
+  function closeDeleteMatchModal() {
+    pendingDeleteMatchId = null;
+    const modalEl = document.getElementById('deleteMatchModal');
+    if (modalEl) modalEl.classList.remove('open');
+  }
+
+  function confirmDeleteMatch() {
+    const idToDelete = pendingDeleteMatchId;
+    pendingDeleteMatchId = null;
+    const modalEl = document.getElementById('deleteMatchModal');
+    if (modalEl) modalEl.classList.remove('open');
+
+    if (!idToDelete) return;
+    ensureMatchesState();
+    const target = state.matches.find(m => m.id === idToDelete);
+    if (target && target.winnerKey) {
+      showToast('Match verrouillé : résultat déjà enregistré');
+      return;
+    }
+    state.matches = state.matches.filter(m => m.id !== idToDelete);
+    saveState();
+    renderMatchmaking();
+    showToast('Match supprimé');
+  }
+
+  function getSortedMatchesMostRecentFirst() {
+    ensureMatchesState();
+    return [...state.matches].sort((a, b) => {
+      const tsA = parseDateJJMMAA(a.dateStr);
+      const tsB = parseDateJJMMAA(b.dateStr);
+      if (tsA !== null && tsB !== null && tsA !== tsB) {
+        return tsB - tsA;
+      }
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+  }
+
+  function renderMatchFighterSummary(query) {
+    const summaryContainer = document.getElementById('matchFighterSummaryContainer');
+    if (!summaryContainer) return;
+    summaryContainer.innerHTML = '';
+
+    if (!query) return;
+
+    const matchedSups = state.superstars.filter(s => s.name.toLowerCase().includes(query));
+    if (matchedSups.length === 0) return;
+
+    const sortedMatches = getSortedMatchesMostRecentFirst();
+
+    matchedSups.forEach(sup => {
+      const supMatches = sortedMatches.filter(m => getMatchAllParticipantIds(m).includes(sup.id));
+      let mWins = 0;
+      let mLosses = 0;
+
+      const historyRows = supMatches.map(m => {
+        const allIds = getMatchAllParticipantIds(m);
+        const opponents = allIds
+          .filter(id => id !== sup.id)
+          .map(id => getSupNameById(id))
+          .filter(Boolean);
+
+        let outcomeHtml = '<span class="team-member-meta">En attente</span>';
+        if (m.winnerKey) {
+          const { winners } = getMatchWinnersAndLosers(m, m.winnerKey);
+          if (winners.includes(sup.id)) {
+            mWins += 1;
+            outcomeHtml = '<span class="mm-outcome-win">VICTOIRE</span>';
+          } else {
+            mLosses += 1;
+            outcomeHtml = '<span class="mm-outcome-loss">DÉFAITE</span>';
+          }
+        }
+
+        return `
+          <div class="mm-fighter-history-item">
+            <strong>${m.dateStr || '--/--/--'}</strong> · ${m.style} · ${outcomeHtml}<br>
+            Adversaire(s) : <strong>${opponents.length ? opponents.join(', ') : 'Aucun'}</strong>
+          </div>
+        `;
+      });
+
+      const box = document.createElement('div');
+      box.className = 'mm-fighter-summary';
+      box.innerHTML = `
+        <div class="mm-fighter-header">
+          <span class="mm-fighter-name">${sup.name}</span>
+          <span class="mm-fighter-record">${mWins} V · ${mLosses} D (${supMatches.length} match${supMatches.length > 1 ? 's' : ''})</span>
+        </div>
+        ${historyRows.length > 0 ? historyRows.join('') : '<div class="mm-fighter-history-item">Aucun match disputé pour le moment.</div>'}
+      `;
+      summaryContainer.appendChild(box);
+    });
+  }
+
+  function renderMatchmaking() {
+    ensureMatchesState();
+    const countLabel = document.getElementById('matchesCountLabel');
+    const container = document.getElementById('matchesListContainer');
+    const searchEl = document.getElementById('matchSearchInput');
+    if (!countLabel || !container) return;
+
+    const query = searchEl ? searchEl.value.toLowerCase().trim() : '';
+    renderMatchFighterSummary(query);
+
+    let matches = getSortedMatchesMostRecentFirst();
+    if (query) {
+      const matchingSupIds = new Set(
+        state.superstars
+          .filter(s => s.name.toLowerCase().includes(query))
+          .map(s => s.id)
+      );
+      matches = matches.filter(m => {
+        const matchesSup = getMatchAllParticipantIds(m).some(id => matchingSupIds.has(id));
+        const matchesStyle = (m.style || '').toLowerCase().includes(query);
+        const matchesDate = (m.dateStr || '').toLowerCase().includes(query);
+        return matchesSup || matchesStyle || matchesDate;
+      });
+    }
+
+    countLabel.textContent = matches.length + (matches.length > 1 ? ' matchs' : ' match');
+    container.innerHTML = '';
+
+    if (matches.length === 0) {
+      container.innerHTML = '<div class="empty-box">Aucun match affiché. Appuie sur + Match pour en créer un.</div>';
+      return;
+    }
+
+    matches.forEach(match => {
+      const isDecided = Boolean(match.winnerKey);
+      const card = document.createElement('div');
+      card.className = 'match-card' + (isDecided ? ' is-decided' : '');
+
+      const top = document.createElement('div');
+      top.className = 'match-card-top';
+
+      const badges = document.createElement('div');
+      badges.className = 'match-meta-badges';
+
+      const stylePill = document.createElement('span');
+      stylePill.className = 'match-style-pill';
+      stylePill.textContent = match.style;
+      badges.appendChild(stylePill);
+
+      const datePill = document.createElement('span');
+      datePill.className = 'match-date-pill';
+      datePill.textContent = match.dateStr || '--/--/--';
+      badges.appendChild(datePill);
+
+      const divPill = document.createElement('span');
+      divPill.className = 'match-div-pill';
+      divPill.textContent = getMatchGender(match);
+      badges.appendChild(divPill);
+
+      top.appendChild(badges);
+
+      const actions = document.createElement('div');
+      actions.className = 'match-card-actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn-match-edit';
+      editBtn.textContent = 'Modifier';
+      editBtn.disabled = isDecided;
+      editBtn.addEventListener('click', () => openMatchModal(match.id));
+      actions.appendChild(editBtn);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-remove';
+      delBtn.textContent = '✕';
+      delBtn.disabled = isDecided;
+      delBtn.addEventListener('click', () => openDeleteMatchModal(match.id, `(${match.style} - ${match.dateStr})`));
+      actions.appendChild(delBtn);
+
+      top.appendChild(actions);
+      card.appendChild(top);
+
+      const board = document.createElement('div');
+      board.className = 'sb-board';
+
+      const { r1, r2, ffaMap } = getMatchSideRatings(match);
+
+      if (match.mode === 'vs') {
+        const s1Ids = match.side1Ids || [];
+        const s2Ids = match.side2Ids || [];
+        const s1Names = s1Ids.map(id => getSupNameById(id)).filter(Boolean);
+        const s2Names = s2Ids.map(id => getSupNameById(id)).filter(Boolean);
+
+        const isWin1 = match.winnerKey === 'side1';
+        const isWin2 = match.winnerKey === 'side2';
+        const isLoss1 = isDecided && !isWin1;
+        const isLoss2 = isDecided && !isWin2;
+
+        const grid = document.createElement('div');
+        grid.className = 'sb-vs-grid';
+        grid.innerHTML = `
+          <div class="sb-market-tile ${isWin1 ? 'is-winner' : ''} ${isLoss1 ? 'is-loser' : ''}">
+            <div class="sb-side-tag ${isWin1 ? 'win-tag' : ''}">
+              <span>CÔTÉ 1</span>
+              <span>${isWin1 ? 'GAGNANT' : (isLoss1 ? 'PERDANT' : 'COTE')}</span>
+            </div>
+            <div class="sb-fighters-name">${s1Names.join(' & ')}</div>
+            <div class="sb-odds-pill">${r1}</div>
+          </div>
+          <div class="sb-center-vs">
+            <span class="sb-vs-badge">VS</span>
+          </div>
+          <div class="sb-market-tile ${isWin2 ? 'is-winner' : ''} ${isLoss2 ? 'is-loser' : ''}">
+            <div class="sb-side-tag ${isWin2 ? 'win-tag' : ''}">
+              <span>CÔTÉ 2</span>
+              <span>${isWin2 ? 'GAGNANT' : (isLoss2 ? 'PERDANT' : 'COTE')}</span>
+            </div>
+            <div class="sb-fighters-name">${s2Names.join(' & ')}</div>
+            <div class="sb-odds-pill">${r2}</div>
+          </div>
+        `;
+        board.appendChild(grid);
+      } else {
+        const ffaIds = match.ffaIds || [];
+
+        const listEl = document.createElement('div');
+        listEl.className = 'sb-ffa-list';
+
+        ffaIds.forEach(id => {
+          const name = getSupNameById(id);
+          if (!name) return;
+          const isWin = match.winnerKey === id;
+          const isLoss = isDecided && !isWin;
+          const ratingStr = ffaMap[id] || '5.0';
+
+          const row = document.createElement('div');
+          row.className = `sb-ffa-row ${isWin ? 'is-winner' : ''} ${isLoss ? 'is-loser' : ''}`;
+          row.innerHTML = `
+            <span class="sb-fighters-name">${isWin ? '★ ' : ''}${name}</span>
+            <span class="sb-odds-pill">${ratingStr}</span>
+          `;
+          listEl.appendChild(row);
+        });
+
+        board.appendChild(listEl);
+      }
+
+      card.appendChild(board);
+
+      const winnerRow = document.createElement('div');
+      winnerRow.className = 'match-winner-row';
+
+      const wLabel = document.createElement('span');
+      wLabel.className = 'match-winner-label';
+      wLabel.textContent = 'Issue / Vainqueur';
+      winnerRow.appendChild(wLabel);
+
+      const wSelect = document.createElement('select');
+      wSelect.className = 'match-winner-select';
+
+      const defaultOpt = document.createElement('option');
+      defaultOpt.value = '';
+      defaultOpt.textContent = '-- Sélectionner le vainqueur --';
+      wSelect.appendChild(defaultOpt);
+
+      if (match.mode === 'vs') {
+        const o1 = document.createElement('option');
+        o1.value = 'side1';
+        o1.textContent = `Côté 1 : ${(match.side1Ids || []).map(id => getSupNameById(id)).join(' & ')}`;
+        if (match.winnerKey === 'side1') o1.selected = true;
+        wSelect.appendChild(o1);
+
+        const o2 = document.createElement('option');
+        o2.value = 'side2';
+        o2.textContent = `Côté 2 : ${(match.side2Ids || []).map(id => getSupNameById(id)).join(' & ')}`;
+        if (match.winnerKey === 'side2') o2.selected = true;
+        wSelect.appendChild(o2);
+      } else {
+        (match.ffaIds || []).forEach(id => {
+          const sup = state.superstars.find(s => s.id === id);
+          if (!sup) return;
+          const opt = document.createElement('option');
+          opt.value = sup.id;
+          opt.textContent = sup.name;
+          if (match.winnerKey === sup.id) opt.selected = true;
+          wSelect.appendChild(opt);
+        });
+      }
+
+      wSelect.addEventListener('change', (e) => {
+        const chosenVal = e.target.value;
+        handleMatchWinnerSelectChange(match.id, chosenVal);
+      });
+      winnerRow.appendChild(wSelect);
+
+      if (isDecided) {
+        const note = document.createElement('div');
+        note.className = 'match-locked-note';
+        note.textContent = 'Résultat enregistré : modification/suppression du match verrouillées (changement de vainqueur possible avec confirmation).';
+        winnerRow.appendChild(note);
+      }
+
+      card.appendChild(winnerRow);
+      container.appendChild(card);
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>
